@@ -1216,6 +1216,8 @@ for required in (
 bootstrap_allowlist = (ROOT / "scripts" / "bootstrap-runner.sh").read_text(encoding="utf-8")
 if "pv|pvc" not in bootstrap_allowlist or "storageclasses" not in bootstrap_allowlist or "all|nodes" not in bootstrap_allowlist:
     fail("The read-only platform-kubectl allowlist must permit all/PVC/PV/StorageClass inventory queries.")
+if "certificates|certificate|cert" not in bootstrap_allowlist:
+    fail("The read-only platform-kubectl allowlist must permit Certificate inventory queries used by root-routing diagnostics.")
 
 # GHCR pulls use one platform-owned credential across production namespaces.
 bootstrap_script = (ROOT / "scripts" / "bootstrap-runner.sh").read_text(encoding="utf-8")
@@ -1330,12 +1332,12 @@ for retired_repository in ("phanthienquoc/stockdividend", "phanthienquoc/media-g
 
 
 # Auth shutdown must be an isolated, allowlisted maintenance operation.
-if "rollout-status-v15-core-workloads" not in bootstrap_script:
+if "rollout-status-v16-readonly-certificates" not in bootstrap_script:
     fail("Runner bootstrap must publish the versioned scoped image-pull restart policy.")
 if '  scale)' not in bootstrap_script or 'scale deployment/microfe-auth deployment/keycloak --replicas=0 -n microfe-platform' not in bootstrap_script:
     fail("Runner bootstrap must allow only the exact Auth/Keycloak scale-to-zero command.")
 
-if "rollout-status-v15-core-workloads" not in reconcile:
+if "rollout-status-v16-readonly-certificates" not in reconcile:
     fail("Production reconciliation must require the current v15 core-workload runner policy.")
 
 # Keep operator-facing diagnostics aligned with the enforced runner policy version.
@@ -1349,8 +1351,8 @@ for required in (
 if "runner bootstrap policy v13" in reconcile or "image-pull restart v13" in reconcile:
     fail("Reconciliation diagnostics must not report the retired v13 runner policy after v15 is required.")
 auth_provision = read("provision-auth-runtime-secret.yml")
-if "rollout-status-v15-core-workloads" not in auth_provision:
-    fail("Standalone Auth secret provisioning must accept the current v15 runner policy.")
+if "rollout-status-v16-readonly-certificates" not in auth_provision:
+    fail("Standalone Auth secret provisioning must accept the current v16 runner policy.")
 
 restart_step = reconcile.split("- name: Restart target workloads blocked on image pulls", 1)[1].split(
     "- name: Validate TCE release pairing", 1
