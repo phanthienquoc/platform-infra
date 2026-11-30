@@ -104,8 +104,8 @@ jobs:
         run: |
           set -euo pipefail
           policy="$(sudo /usr/local/sbin/platform-kubectl policy-version)"
-          test "$policy" = "platform-kubectl policy: rollout-status-v15-core-workloads" || {
-            echo "::error::Runner bootstrap policy v15 is required before preflight."
+          test "$policy" = "platform-kubectl policy: rollout-status-v16-readonly-certificates" || {
+            echo "::error::Runner bootstrap policy v16 is required before preflight."
             exit 1
           }
 
@@ -147,8 +147,8 @@ jobs:
         run: |
           set -euo pipefail
           policy="$(sudo /usr/local/sbin/platform-kubectl policy-version)"
-          test "$policy" = "platform-kubectl policy: rollout-status-v15-core-workloads" || {
-            echo "::error::Runner bootstrap policy v15 is required before decommission."
+          test "$policy" = "platform-kubectl policy: rollout-status-v16-readonly-certificates" || {
+            echo "::error::Runner bootstrap policy v16 is required before decommission."
             exit 1
           }
 
