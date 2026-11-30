@@ -158,11 +158,9 @@ def fixture() -> list[dict[str, Any]]:
                         "host": "auth.mrcute.space",
                         "http": {
                             "paths": [
-                                {
-                                    "path": "/",
-                                    "pathType": "Prefix",
-                                    "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}},
-                                }
+                                {"path": "/auth", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/api", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/", "pathType": "Prefix", "backend": {"service": {"name": "auth-web", "port": {"number": 3000}}}},
                             ]
                         },
                     }
@@ -206,6 +204,35 @@ def fixture() -> list[dict[str, Any]]:
                                 "livenessProbe": {"httpGet": {"path": "/api/health", "port": 4010}},
                             }
                         ]
+                    },
+                },
+            },
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {"name": "auth-web", "namespace": NAMESPACE},
+            "spec": {"selector": {"app.kubernetes.io/name": "auth-web"}, "ports": [{"port": 3000, "targetPort": "http"}]},
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {"name": "auth-web", "namespace": NAMESPACE},
+            "spec": {
+                "selector": {"matchLabels": {"app.kubernetes.io/name": "auth-web"}},
+                "template": {
+                    "metadata": {"labels": {"app.kubernetes.io/name": "auth-web"}},
+                    "spec": {
+                        "automountServiceAccountToken": False,
+                        "containers": [{
+                            "name": "auth-web",
+                            "image": "ghcr.io/phanthienquoc/auth-service/web:b569ab78810e63acb6a6240e93d48fdd4d6d10d3",
+                            "ports": [{"containerPort": 3000}],
+                            "securityContext": {"readOnlyRootFilesystem": True},
+                            "startupProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                            "readinessProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                            "livenessProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                        }],
                     },
                 },
             },
