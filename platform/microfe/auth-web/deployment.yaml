@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: auth-web
-        image: ghcr.io/phanthienquoc/auth-service/web:b569ab78810e63acb6a6240e93d48fdd4d6d10d3
+        image: ghcr.io/phanthienquoc/auth-service/web:610fce80afbd62dd33b39ffe1637a1c4a1fd7acd
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
