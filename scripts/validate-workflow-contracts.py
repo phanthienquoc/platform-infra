@@ -1676,6 +1676,14 @@ for retired_helper in (
         fail(f"Retired Stock/Media helper must be removed: {retired_helper}")
 if '      - "scripts/bootstrap-runner.sh"' not in runner_bootstrap:
     fail("A runner helper change must trigger the approved VPS runner bootstrap workflow.")
+if (
+    "VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}" not in runner_bootstrap
+    or "StrictHostKeyChecking=yes" not in runner_bootstrap
+    or "UserKnownHostsFile=" not in runner_bootstrap
+    or "ssh-keyscan" in runner_bootstrap
+):
+    fail("Privileged runner bootstrap must require a pinned known_hosts value and strict SSH host-key verification.")
+
 if "platform/keycloak/**" not in reconcile:
     fail("Keycloak manifest changes must trigger the shared reconcile workflow.")
 if "name: Resolve push deployment scope" not in reconcile:
