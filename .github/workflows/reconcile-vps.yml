@@ -191,16 +191,16 @@ jobs:
         if: ${{ env.RECONCILE_MODE == 'apply' }}
         run: |
           set -euo pipefail
-          expected="platform-kubectl policy: rollout-status-v15-core-workloads"
+          expected="platform-kubectl policy: rollout-status-v16-readonly-certificates"
           for attempt in $(seq 1 24); do
             if policy="$(sudo /usr/local/sbin/platform-kubectl policy-version 2>/dev/null)" && [[ "$policy" == "$expected" ]]; then
-              echo "Runner policy v15 (core platform workloads) is ready."
+              echo "Runner policy v16 (read-only Certificate inventory) is ready."
               exit 0
             fi
-            echo "Waiting for runner bootstrap policy v15 (attempt $attempt/24)..."
+            echo "Waiting for runner bootstrap policy v16 (attempt $attempt/24)..."
             sleep 5
           done
-          echo "Runner policy is not updated to core-workload v15; refusing production apply." >&2
+          echo "Runner policy is not updated to read-only Certificate inventory v16; refusing production apply." >&2
           exit 1
       - name: Validate GHCR pull access before mutating cluster credentials
         if: ${{ env.RECONCILE_MODE == 'apply' && steps.scope.outputs.target_app != 'keycloak' && steps.scope.outputs.target_app != 'auth-shutdown' }}
