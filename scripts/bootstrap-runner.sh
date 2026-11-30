@@ -72,14 +72,14 @@ case "${1:-}" in
   get)
     shift
     case "${1:-}" in
-      all|nodes|namespace|namespaces|ns|pods|po|deployments|deployment|deploy|statefulsets|services|svc|ingress|ingresses|jobs|cronjobs|pv|pvc|storageclasses)
+      all|nodes|namespace|namespaces|ns|pods|po|deployments|deployment|deploy|statefulsets|services|svc|ingress|ingresses|certificates|certificate|cert|jobs|cronjobs|pv|pvc|storageclasses)
         exec "${KUBECTL[@]}" get "$@"
         ;;
     esac
     ;;
   policy-version)
     [[ "$#" -eq 1 ]] || exit 2
-    echo "platform-kubectl policy: rollout-status-v15-core-workloads"
+    echo "platform-kubectl policy: rollout-status-v16-readonly-certificates"
     exit 0
     ;;
   reconcile-ghcr-pull)
@@ -452,7 +452,7 @@ echo "platform-kubectl: command is not allowlisted" >&2
 exit 2
 EOF
 chmod 0755 /usr/local/sbin/platform-kubectl
-echo "platform-kubectl policy: rollout-status-v15-core-workloads"
+echo "platform-kubectl policy: rollout-status-v16-readonly-certificates"
 cat >/usr/local/sbin/platform-crictl <<'EOF'
 #!/usr/bin/env bash
 # Root-owned restricted CRI interface for the platform cleanup helper.
