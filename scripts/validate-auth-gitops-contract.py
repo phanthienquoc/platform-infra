@@ -273,8 +273,8 @@ def self_test() -> None:
         ("wrong Deployment selector", lambda docs: docs[2]["spec"]["selector"]["matchLabels"].update({"app": "other"})),
         ("mutable image tag", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0].update({"image": "ghcr.io/phanthienquoc/auth-service/auth:latest"})),
         ("missing runtime secret", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0]["env"].pop()),
-        ("wrong JWT issuer", lambda docs: docs[3]["data"].update({"JWT_ISSUER": "https://wrong.example"})),
-        ("missing JWT audience", lambda docs: docs[3]["data"].update({"JWT_AUDIENCE": ""})),
+        ("wrong JWT issuer", lambda docs: docs[5]["data"].update({"JWT_ISSUER": "https://wrong.example"})),
+        ("missing JWT audience", lambda docs: docs[5]["data"].update({"JWT_AUDIENCE": ""})),
         ("missing readiness probe", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0].pop("readinessProbe")),
     ]
     for name, mutate in cases:
