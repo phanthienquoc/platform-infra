@@ -1338,18 +1338,18 @@ if '  scale)' not in bootstrap_script or 'scale deployment/microfe-auth deployme
     fail("Runner bootstrap must allow only the exact Auth/Keycloak scale-to-zero command.")
 
 if "rollout-status-v16-readonly-certificates" not in reconcile:
-    fail("Production reconciliation must require the current v15 core-workload runner policy.")
+    fail("Production reconciliation must require the current v16 read-only Certificate inventory runner policy.")
 
 # Keep operator-facing diagnostics aligned with the enforced runner policy version.
 for required in (
-    "Runner policy v15 (core platform workloads) is ready.",
-    "Waiting for runner bootstrap policy v15",
-    "Runner policy is not updated to core-workload v15",
+    "Runner policy v16 (read-only Certificate inventory) is ready.",
+    "Waiting for runner bootstrap policy v16",
+    "Runner policy is not updated to read-only Certificate inventory v16",
 ):
     if required not in reconcile:
         fail(f"Reconciliation diagnostics are missing the current v14 policy label: {required}")
 if "runner bootstrap policy v13" in reconcile or "image-pull restart v13" in reconcile:
-    fail("Reconciliation diagnostics must not report the retired v13 runner policy after v15 is required.")
+    fail("Reconciliation diagnostics must not report the retired v13 runner policy after v16 is required.")
 auth_provision = read("provision-auth-runtime-secret.yml")
 if "rollout-status-v16-readonly-certificates" not in auth_provision:
     fail("Standalone Auth secret provisioning must accept the current v16 runner policy.")
