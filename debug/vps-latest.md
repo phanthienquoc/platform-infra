@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-11-30T02:22:47+00:00
+Generated: 2026-11-30T02:25:18+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.4Gi       1.3Gi        85Mi        18Gi        19Gi
+Mem:            23Gi       3.5Gi       1.2Gi        86Mi        18Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   27G   19G  59% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   27G   19G  59% /
 disk_pressure: normal (59%)
- 02:22:47 up 212 days, 12:13,  1 user,  load average: 0.28, 0.18, 0.17
+ 02:25:18 up 212 days, 12:15,  1 user,  load average: 0.35, 0.31, 0.22
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -31,7 +31,7 @@ disk_pressure: normal (59%)
 4.0K	/var/log/private
 4.0K	/var/log/unattended-upgrades
 12K	/var/log/pods
-64K	/var/log/containers
+68K	/var/log/containers
 72K	/var/log/unified-monitoring-agent
 204K	/var/log/apt
 13M	/var/log/oracle-cloud-agent
@@ -40,19 +40,19 @@ disk_pressure: normal (59%)
 2.4G	/var/log/journal
 2.5G	/var/log
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-1955113 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+1960193 /opt/actions-runner/bin/Runner.Worker spawnclient 154 160
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 2 months 7 days ago
    Main PID: 1309484 (runsvc.sh)
-      Tasks: 50 (limit: 28686)
+      Tasks: 48 (limit: 28686)
      Memory: 1.4G
-        CPU: 16h 2min 24.786s
+        CPU: 16h 3min 28.088s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
              ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─1955113 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─1960193 /opt/actions-runner/bin/Runner.Worker spawnclient 154 160
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v15-core-workloads
@@ -149,55 +149,13 @@ cert-manager-cainjector-b644b66f7-l8jdq   1/1     Running   1 (96d ago)   96d   
 cert-manager-webhook-76d97df888-wwq49     1/1     Running   0             96d   10.42.0.99    tce-k3s-01   <none>           <none>
 -- namespace microfe-platform --
 NAME                             READY   STATUS    RESTARTS   AGE    IP            NODE         NOMINATED NODE   READINESS GATES
+microfe-auth-6bbc4b7f74-4g4kp    1/1     Running   0          60s    10.42.0.219   tce-k3s-01   <none>           <none>
 microfe-shell-7b44b44dfb-ln4sw   1/1     Running   0          29d    10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28      1/1     Running   0          29d    10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj    1/1     Running   0          3d2h   10.42.0.213   tce-k3s-01   <none>           <none>
 nats-7bc8d9f768-q682m            1/1     Running   0          51d    10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 -- namespace k3s-debug --
-
-### Targeted mrcute root routing diagnostics
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-    kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"cert-manager.io/cluster-issuer":"letsencrypt-prod"},"name":"mrcute-root","namespace":"microfe-platform"},"spec":{"ingressClassName":"traefik","rules":[{"host":"mrcute.space","http":{"paths":[{"backend":{"service":{"name":"mrcute-intro","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["mrcute.space"],"secretName":"mrcute-root-tls"}]}}
-  creationTimestamp: "2026-11-27T00:09:14Z"
-  generation: 1
-  name: mrcute-root
-  namespace: microfe-platform
-  resourceVersion: "5239233"
-  uid: d1e8f55b-2087-4b78-8d9c-4cf00ce58a12
-spec:
-  ingressClassName: traefik
-  rules:
-  - host: mrcute.space
-    http:
-      paths:
-      - backend:
-          service:
-            name: mrcute-intro
-            port:
-              number: 80
-        path: /
-        pathType: Prefix
-  tls:
-  - hosts:
-    - mrcute.space
-    secretName: mrcute-root-tls
-status:
-  loadBalancer:
-    ingress:
-    - ip: 10.0.0.120
-platform-kubectl: command is not allowlisted
-platform-kubectl: command is not allowlisted
-platform-kubectl: command is not allowlisted
-NAME                            READY   STATUS    RESTARTS   AGE    IP            NODE         NOMINATED NODE   READINESS GATES
-mrcute-intro-6fd77b5495-tf6xj   1/1     Running   0          3d2h   10.42.0.213   tce-k3s-01   <none>           <none>
-platform-kubectl: command is not allowlisted
-platform-kubectl: command is not allowlisted
 
 ### Pod imageID evidence
 kube-system	coredns-54996dc9b4-d68pf	container	coredns	docker.io/rancher/mirrored-coredns-coredns:1.14.6	docker.io/rancher/mirrored-coredns-coredns@sha256:900f9c109f7a33545d3c811516e8376df9019147b750f5ce3e254468769176ea	true	0
@@ -211,6 +169,7 @@ kube-system	traefik-59b7647586-gml84	container	traefik	docker.io/rancher/mirrore
 cert-manager	cert-manager-75b96c9588-lgn7d	container	cert-manager-controller	quay.io/jetstack/cert-manager-controller:v1.21.1	quay.io/jetstack/cert-manager-controller@sha256:416a2d76870d996460e62bd7f521bf14fa017be9e3e904aab92163a331fcb61a	true	0
 cert-manager	cert-manager-cainjector-b644b66f7-l8jdq	container	cert-manager-cainjector	quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	true	1
 cert-manager	cert-manager-webhook-76d97df888-wwq49	container	cert-manager-webhook	quay.io/jetstack/cert-manager-webhook:v1.21.1	quay.io/jetstack/cert-manager-webhook@sha256:d8b3961b51c8c7320633f8208dc46bf88aa13804d0f7cbe48a096b2c523cee42	true	0
+microfe-platform	microfe-auth-6bbc4b7f74-4g4kp	container	auth	ghcr.io/phanthienquoc/auth-service/auth:prod-v1.0.0-ceb2688	ghcr.io/phanthienquoc/auth-service/auth@sha256:15bd51d68155a3b0cbc732e3baa148fc123aafb11b4290e6f66aa252969cdfc7	true	0
 microfe-platform	microfe-shell-7b44b44dfb-ln4sw	container	shell	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	true	0
 microfe-platform	microfe-ws-5bc979dd77-txd28	container	ws	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	true	0
 microfe-platform	mrcute-intro-6fd77b5495-tf6xj	container	nginx	docker.io/nginxinc/nginx-unprivileged:1.27-alpine	docker.io/nginxinc/nginx-unprivileged@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0	true	0
@@ -228,7 +187,7 @@ cert-manager-cainjector   1/1     1            1           96d
 cert-manager-webhook      1/1     1            1           96d
 NAME            READY   UP-TO-DATE   AVAILABLE   AGE
 keycloak        0/0     0            0           44d
-microfe-auth    0/0     0            0           54d
+microfe-auth    1/1     1            1           54d
 microfe-shell   1/1     1            1           54d
 microfe-ws      1/1     1            1           54d
 mrcute-intro    1/1     1            1           3d2h
@@ -251,6 +210,7 @@ pvc-9aed95ca-8365-46a4-a06a-d8f26d600456   1Gi        RWO            Delete     
 
 ### CRI image inventory
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
+ghcr.io/phanthienquoc/auth-service/auth:prod-v1.0.0-ceb2688	ghcr.io/phanthienquoc/auth-service/auth@sha256:15bd51d68155a3b0cbc732e3baa148fc123aafb11b4290e6f66aa252969cdfc7	sha256:b247ff3f816a52c88fed8ef366c5c5996a6cdaccb89ee223701328c88d4c1b8d	false	71649563
 	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
 	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
 quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	sha256:187d7de7d1d04dd40dbc62236b0e75eea4a0ae336b0de824c6e27e28fb102381	false	11030656
@@ -263,7 +223,7 @@ Containers in active platform namespaces (container ID, name, image reference, s
 
 ### GitOps drift
 Prepared checksum-verified cert-manager v1.21.1 manifest.
-status: drift-detected
+status: clean
 
 ### Active platform workload images, services and ingress
 -- namespace default --
@@ -329,5 +289,5 @@ keycloak   0/0     0            0           44d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.136854s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.048897s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.049113s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.049000s remote_ip=132.226.175.206
