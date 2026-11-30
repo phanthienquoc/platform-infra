@@ -132,7 +132,7 @@ def validate(objects: list[dict[str, Any]]) -> str:
     web_container = next((item for item in web_pod.get("containers", []) if item.get("name") == "auth-web"), None)
     if web_container is None:
         fail("auth-web Deployment must contain one auth-web container")
-    if not re.fullmatch(r"ghcr\\.io/phanthienquoc/auth-service/web(?::[0-9a-f]{40}|@sha256:[0-9a-f]{64})", web_container.get("image", "")):
+    if not re.fullmatch(r"ghcr\.io/phanthienquoc/auth-service/web(?::[0-9a-f]{40}|@sha256:[0-9a-f]{64})", web_container.get("image", "")):
         fail("Auth Web image must use a full immutable SHA tag or digest")
     if web_pod.get("automountServiceAccountToken") is not False:
         fail("auth-web must disable service-account token mounting")
