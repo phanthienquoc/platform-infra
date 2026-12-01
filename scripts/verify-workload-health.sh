@@ -32,7 +32,7 @@ active_scopes=0
 maintenance_scopes=0
 label_selector=""
 
-# microfe-auth, microfe-shell, and microfe-ws share a namespace but are
+# microfe-auth, microfe-auth-web, microfe-shell, and microfe-ws share a namespace but are
 # independent deployment lanes. Scope each check to its own app label.
 case "$TARGET_APP" in
   auth-service) label_selector='app in (microfe-auth,microfe-auth-web)' ;;
@@ -53,7 +53,7 @@ for namespace in "${namespaces[@]}"; do
 
   case "$TARGET_APP" in
     auth-service)
-      scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "microfe-auth"')"
+      scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "microfe-auth" || $1 == "microfe-auth-web"')"
       ;;
     keycloak)
       scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "keycloak"')"
@@ -176,7 +176,7 @@ for namespace in "${namespaces[@]}"; do
 
   case "$TARGET_APP" in
     auth-service)
-      deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "microfe-auth"')"
+      deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "microfe-auth" || $1 == "microfe-auth-web"')"
       ;;
     keycloak)
       deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "keycloak"')"
