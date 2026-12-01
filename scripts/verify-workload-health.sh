@@ -37,7 +37,7 @@ label_selector=""
 case "$TARGET_APP" in
   auth-service) label_selector='app in (microfe-auth,microfe-auth-web)' ;;
   keycloak) label_selector="app.kubernetes.io/name=keycloak" ;;
-  microfe) label_selector='app in (microfe-shell,microfe-ws,microfe-auth-web)' ;;
+  microfe) label_selector='app in (microfe-shell,microfe-ws)' ;;
   *) ;;
 esac
 
@@ -59,7 +59,7 @@ for namespace in "${namespaces[@]}"; do
       scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "keycloak"')"
       ;;
     microfe)
-      scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "microfe-shell" || $1 == "microfe-ws" || $1 == "microfe-auth-web"')"
+      scale_down_rows="$(printf '%s\n' "$scale_down_rows" | awk -F'|' '$1 == "microfe-shell" || $1 == "microfe-ws"')"
       ;;
   esac
 
@@ -182,7 +182,7 @@ for namespace in "${namespaces[@]}"; do
       deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "keycloak"')"
       ;;
     microfe)
-      deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "microfe-shell" || $1 == "microfe-ws" || $1 == "microfe-auth-web"')"
+      deployment_rows="$(printf '%s\n' "$deployment_rows" | awk -F'|' '$1 == "microfe-shell" || $1 == "microfe-ws"')"
       ;;
   esac
 
