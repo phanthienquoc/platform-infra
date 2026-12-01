@@ -150,7 +150,7 @@ for step in \
   "Login to GHCR" \
   "Set up Buildx for registry digest inspection" \
   "Publish exact release images" \
-  "Verify immutable registry digests and ARM64 manifests" \
+  "Verify immutable registry digests and ARM64 images" \
   "Validate TCE release handoff contract" \
   "Notify platform-infra" \
   "Verify platform-infra release workflow"; do

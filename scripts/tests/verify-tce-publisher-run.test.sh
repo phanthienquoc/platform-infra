@@ -97,7 +97,7 @@ make_jobs() {
         {name:"Login to GHCR",conclusion:"success"},
         {name:"Set up Buildx for registry digest inspection",conclusion:"success"},
         {name:"Publish exact release images",conclusion:"success"},
-        {name:"Verify immutable registry digests and ARM64 manifests",conclusion:"success"},
+        {name:"Verify immutable registry digests and ARM64 images",conclusion:"success"},
         {name:"Validate TCE release handoff contract",conclusion:"success"},
         {name:"Notify platform-infra",conclusion:"success"},
         {name:"Verify platform-infra release workflow",conclusion:"success"}
@@ -195,7 +195,7 @@ for spec in \
   "Build backend (native ARM64)|Export and validate backend image" \
   "Publish immutable images and promote platform-infra|Load and validate exact release images" \
   "Publish immutable images and promote platform-infra|Publish exact release images" \
-  "Publish immutable images and promote platform-infra|Verify immutable registry digests and ARM64 manifests" \
+  "Publish immutable images and promote platform-infra|Verify immutable registry digests and ARM64 images" \
   "Publish immutable images and promote platform-infra|Notify platform-infra" \
   "Publish immutable images and promote platform-infra|Verify platform-infra release workflow"; do
   job="${spec%%|*}"
