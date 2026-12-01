@@ -114,6 +114,25 @@ verify_step_success() {
   [[ "$step_conclusion" == "success" ]] || fail "TCE publisher step '$expected_step' in '$job_name' did not succeed (conclusion=$step_conclusion)."
 }
 
+verify_publish_step() {
+  local job_name="$1"
+  local publish_step="$2"
+  local verification_step="$3"
+  local step
+  step="$(jq -c --arg job "$job_name" --arg name "$publish_step" '[.jobs[]? | select(.name == $job) | .steps[]? | select(.name == $name)] | if length == 1 then .[0] else empty end' <<< "$jobs_response")"
+  [[ -n "$step" ]] || fail "TCE publisher run #$SOURCE_RUN_ID is missing or duplicates publish step '$publish_step' in '$job_name'."
+  local step_conclusion
+  step_conclusion="$(jq -r '.conclusion // empty' <<< "$step")"
+  [[ "$step_conclusion" == "success" || "$step_conclusion" == "skipped" ]] || fail "TCE publisher step '$publish_step' in '$job_name' did not succeed or skip safely (conclusion=$step_conclusion)."
+
+  # Publishing is intentionally skipped when the immutable tag already exists.
+  # In both paths, require the following registry digest and ARM64 verification.
+  verify_step_success "$job_name" "$verification_step"
+  if [[ "$step_conclusion" == "skipped" ]]; then
+    echo "Accepted skipped publish step because immutable registry digest and ARM64 verification succeeded."
+  fi
+}
+
 # A successful top-level run is not sufficient provenance on its own: prove the
 # exact release dependency chain, both native ARM64 builds, registry digest checks,
 # and the handoff back to Platform Infra from the public Actions jobs API.
@@ -149,12 +168,13 @@ for step in \
   "Load and validate exact release images" \
   "Login to GHCR" \
   "Set up Buildx for registry digest inspection" \
-  "Publish exact release images" \
-  "Verify immutable registry digests and ARM64 images" \
   "Validate TCE release handoff contract" \
   "Notify platform-infra" \
   "Verify platform-infra release workflow"; do
   verify_step_success "Publish immutable images and promote platform-infra" "$step"
 done
+verify_publish_step "Publish immutable images and promote platform-infra" \
+  "Publish exact release images" \
+  "Verify immutable registry digests and ARM64 images"
 
 echo "Verified successful TCE publisher run #$SOURCE_RUN_ID attempt=$run_attempt: workflow=$workflow_path event=$event branch=$branch sha=$head_sha release=$RELEASE; frontend/backend ARM64 builds, immutable GHCR digests and Platform dispatch all passed."
