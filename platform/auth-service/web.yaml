@@ -30,19 +30,19 @@ spec:
           startupProbe:
             httpGet:
               path: /authorize
-              port: http
+              port: 3000
             periodSeconds: 5
             failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /authorize
-              port: http
+              port: 3000
             periodSeconds: 5
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /
-              port: http
+              port: 3000
             periodSeconds: 10
             timeoutSeconds: 3
           resources:
