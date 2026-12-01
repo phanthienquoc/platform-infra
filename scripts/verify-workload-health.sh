@@ -35,7 +35,7 @@ label_selector=""
 # microfe-auth, microfe-shell, and microfe-ws share a namespace but are
 # independent deployment lanes. Scope each check to its own app label.
 case "$TARGET_APP" in
-  auth-service) label_selector="app=microfe-auth" ;;
+  auth-service) label_selector='app in (microfe-auth,microfe-auth-web)' ;;
   keycloak) label_selector="app.kubernetes.io/name=keycloak" ;;
   microfe) label_selector='app in (microfe-shell,microfe-ws,microfe-auth-web)' ;;
   *) ;;
