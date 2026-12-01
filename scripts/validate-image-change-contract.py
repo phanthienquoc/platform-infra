@@ -146,6 +146,21 @@ def self_test() -> None:
             f"+++ b/platform/microfe/shell/deployment.yaml\n+          image: ghcr.io/phanthienquoc/microfe-shell@{digest}\n",
             True,
         ),
+        (
+            "valid Auth Web source SHA image",
+            f"+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web:{sha}\n",
+            True,
+        ),
+        (
+            "invalid Auth Web mutable image",
+            "+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web:latest\n",
+            False,
+        ),
+        (
+            "valid Auth Web digest image",
+            f"+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web@{digest}\n",
+            True,
+        ),
     ]
 
     for name, diff, should_pass in fixtures:
