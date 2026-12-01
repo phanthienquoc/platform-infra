@@ -4,12 +4,12 @@ This layer owns the platform shell and shared WebSocket gateway. The canonical A
 
 ## Public hosts
 - app.mrcute.space -> microfe-shell
-- auth.mrcute.space -> Supabase-backed MicroFE Auth API (NestJS), with no Keycloak/OIDC dependency
+- auth.mrcute.space -> Auth Web (Next.js) for `/` and `/authorize`, with `/_next` assets; `/auth` and `/api` route to the Supabase-backed NestJS Auth API. No Keycloak/OIDC dependency.
 
 
 ## Immutable image promotion
 
-- `platform/microfe/kustomization.yaml` pins the Shell and WebSocket gateway to SHA-256 image digests.
+- `platform/microfe/kustomization.yaml` pins Shell and WebSocket gateway to SHA-256 digests; Auth Web is released from the authentication repository and promoted independently.
 - TCE-dashboard CI owns building, testing, and publishing these images from a full source commit SHA.
 - Platform Infra owns GHCR digest verification, atomic GitOps promotion, reconciliation, and rollout health checks.
 - Do not restore placeholder tags such as `0.1.0` or `RELEASE_SHA` in production manifests.
