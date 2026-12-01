@@ -10,4 +10,4 @@ images:
   newTag: prod-v1.0.0-ceb2688
 - name: ghcr.io/phanthienquoc/auth-service/web
   newName: ghcr.io/phanthienquoc/auth-service/web
-  newTag: 610fce80afbd62dd33b39ffe1637a1c4a1fd7acd
+  digest: sha256:a25f30393888904ec13494ba217f293fd96d7594c7a345b983cb4f9b1484b8f4
