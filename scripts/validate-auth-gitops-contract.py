@@ -17,6 +17,10 @@ IMAGE_PATTERN = re.compile(
     r"^ghcr\.io/phanthienquoc/auth-service/auth"
     r"(?::(?:prod-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{7,40}|[0-9a-f]{7,64})|@sha256:[0-9a-f]{64})$"
 )
+WEB_IMAGE_PATTERN = re.compile(
+    r"^ghcr\\.io/phanthienquoc/auth-service/web"
+    r"(?::[0-9a-f]{40}|@sha256:[0-9a-f]{64})$"
+)
 REQUIRED_SECRET_KEYS = (
     "SUPABASE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
