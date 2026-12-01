@@ -355,10 +355,8 @@ jobs:
               echo "::error::TCE $component release tag resolves to $tag_digest, not the attested $expected."
               exit 1
             }
-            grep -Eq 'Platform: linux/arm64|linux/arm64' <<< "$inspect" || {
-              echo "::error::TCE $component release tag has no linux/arm64 descriptor."
-              exit 1
-            }
+            # The manifest validator checks both multi-platform indexes and
+            # single-image manifests (whose ARM64 platform is stored in the config blob).
             GHCR_USERNAME="$GHCR_USERNAME" GHCR_TOKEN="$GHCR_TOKEN" GHCR_IMAGE_REFERENCE="$image@$expected" bash scripts/validate-ghcr-image-reference.sh
           done
 
