@@ -59,16 +59,24 @@ def validate(objects: list[dict[str, Any]]) -> str:
     ]
     if len(rules) != 1:
         fail(f"expected exactly one auth.mrcute.space Ingress rule, found {len(rules)}")
-    auth_paths = [
-        item
-        for item in rules[0].get("http", {}).get("paths", [])
-        if item.get("path") == "/"
-        and item.get("pathType") == "Prefix"
-        and item.get("backend", {}).get("service", {}).get("name") == "microfe-auth"
-        and item.get("backend", {}).get("service", {}).get("port", {}).get("number") == 80
-    ]
-    if len(auth_paths) != 1:
-        fail("auth.mrcute.space / Prefix route must target Service microfe-auth:80")
+    paths = rules[0].get("http", {}).get("paths", [])
+    expected_routes = {
+        "/auth": ("microfe-auth", 80),
+        "/api": ("microfe-auth", 80),
+        "/_next": ("microfe-auth-web", 3000),
+        "/authorize": ("microfe-auth-web", 3000),
+        "/": ("microfe-auth-web", 3000),
+    }
+    for path, (service_name, port) in expected_routes.items():
+        matches = [
+            item for item in paths
+            if item.get("path") == path
+            and item.get("pathType") == "Prefix"
+            and item.get("backend", {}).get("service", {}).get("name") == service_name
+            and item.get("backend", {}).get("service", {}).get("port", {}).get("number") == port
+        ]
+        if len(matches) != 1:
+            fail(f"auth.mrcute.space {path} Prefix route must target Service {service_name}:{port}")
 
     service = exactly_one(objects, "Service", "microfe-auth")
     if service.get("spec", {}).get("selector") != {"app": "microfe-auth"}:
@@ -76,6 +84,43 @@ def validate(objects: list[dict[str, Any]]) -> str:
     service_ports = service.get("spec", {}).get("ports", [])
     if not any(port.get("port") == 80 and port.get("targetPort") == 4010 for port in service_ports):
         fail("microfe-auth Service must route port 80 to container port 4010")
+
+    web_service = exactly_one(objects, "Service", "microfe-auth-web")
+    if web_service.get("spec", {}).get("selector") != {"app": "microfe-auth-web"}:
+        fail("microfe-auth-web Service selector must be exactly app=microfe-auth-web")
+    if not any(
+        port.get("port") == 3000 and port.get("targetPort") == 3000
+        for port in web_service.get("spec", {}).get("ports", [])
+    ):
+        fail("microfe-auth-web Service must route port 3000 to container port 3000")
+
+    web_deployment = exactly_one(objects, "Deployment", "microfe-auth-web")
+    web_selector = web_deployment.get("spec", {}).get("selector", {}).get("matchLabels", {})
+    web_pod = web_deployment.get("spec", {}).get("template", {})
+    web_labels = web_pod.get("metadata", {}).get("labels", {})
+    if web_selector.get("app") != "microfe-auth-web" or web_labels.get("app") != "microfe-auth-web":
+        fail("microfe-auth-web Deployment selector and pod labels must both include app=microfe-auth-web")
+    web_containers = [
+        item for item in web_pod.get("spec", {}).get("containers", [])
+        if item.get("name") == "web"
+    ]
+    if len(web_containers) != 1:
+        fail(f"expected exactly one Auth Web container, found {len(web_containers)}")
+    web_container = web_containers[0]
+    web_image = web_container.get("image", "")
+    if not WEB_IMAGE_PATTERN.fullmatch(web_image):
+        fail(f"effective Auth Web image must use a full source SHA tag or sha256 digest; got {web_image!r}")
+    if not any(port.get("containerPort") == 3000 for port in web_container.get("ports", [])):
+        fail("Auth Web container must expose port 3000")
+    for probe_name, expected_path in {
+        "startupProbe": "/authorize",
+        "readinessProbe": "/authorize",
+        "livenessProbe": "/",
+    }.items():
+        probe = web_container.get(probe_name, {})
+        http_get = probe.get("httpGet", {})
+        if http_get.get("path") != expected_path or http_get.get("port") != 3000:
+            fail(f"Auth Web {probe_name} must use HTTP {expected_path} on port 3000")
 
     deployment = exactly_one(objects, "Deployment", "microfe-auth")
     selector = deployment.get("spec", {}).get("selector", {}).get("matchLabels", {})
@@ -139,11 +184,11 @@ def fixture() -> list[dict[str, Any]]:
                         "host": "auth.mrcute.space",
                         "http": {
                             "paths": [
-                                {
-                                    "path": "/",
-                                    "pathType": "Prefix",
-                                    "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}},
-                                }
+                                {"path": "/auth", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/api", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/_next", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth-web", "port": {"number": 3000}}}},
+                                {"path": "/authorize", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth-web", "port": {"number": 3000}}}},
+                                {"path": "/", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth-web", "port": {"number": 3000}}}},
                             ]
                         },
                     }
@@ -201,6 +246,33 @@ def fixture() -> list[dict[str, Any]]:
                 "JWT_AUDIENCE": "tce-dashboard",
             },
         },
+        {
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {"name": "microfe-auth-web", "namespace": NAMESPACE},
+            "spec": {"selector": {"app": "microfe-auth-web"}, "ports": [{"port": 3000, "targetPort": 3000}]},
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {"name": "microfe-auth-web", "namespace": NAMESPACE},
+            "spec": {
+                "selector": {"matchLabels": {"app": "microfe-auth-web"}},
+                "template": {
+                    "metadata": {"labels": {"app": "microfe-auth-web"}},
+                    "spec": {
+                        "containers": [{
+                            "name": "web",
+                            "image": "ghcr.io/phanthienquoc/auth-service/web:610fce80afbd62dd33b39ffe1637a1c4a1fd7acd",
+                            "ports": [{"containerPort": 3000}],
+                            "startupProbe": {"httpGet": {"path": "/authorize", "port": 3000}},
+                            "readinessProbe": {"httpGet": {"path": "/authorize", "port": 3000}},
+                            "livenessProbe": {"httpGet": {"path": "/", "port": 3000}},
+                        }]
+                    },
+                },
+            },
+        },
     ]
 
 
@@ -230,6 +302,9 @@ def self_test() -> None:
         ("wrong JWT issuer", lambda docs: docs[3]["data"].update({"JWT_ISSUER": "https://wrong.example"})),
         ("missing JWT audience", lambda docs: docs[3]["data"].update({"JWT_AUDIENCE": ""})),
         ("missing readiness probe", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0].pop("readinessProbe")),
+        ("wrong Auth Web route", lambda docs: docs[0]["spec"]["rules"][0]["http"]["paths"][3]["backend"]["service"].update({"name": "microfe-auth"})),
+        ("mutable Auth Web image", lambda docs: docs[5]["spec"]["template"]["spec"]["containers"][0].update({"image": "ghcr.io/phanthienquoc/auth-service/web:latest"})),
+        ("wrong Auth Web Service port", lambda docs: docs[4]["spec"]["ports"][0].update({"targetPort": 8080})),
     ]
     for name, mutate in cases:
         docs = copy.deepcopy(baseline)
