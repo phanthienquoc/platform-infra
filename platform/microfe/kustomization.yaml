@@ -8,6 +8,7 @@ resources:
 - ingress.yaml
 - shell
 - ws-gateway/deployment.yaml
+- auth-web.yaml
 
 # Immutable MicroFE image pair published by TCE-dashboard commit e6940ff911ea63338fb4f66eb903bcdf6c9825a8.
 images:
@@ -17,3 +18,6 @@ images:
 - name: ghcr.io/phanthienquoc/microfe-ws
   newName: ghcr.io/phanthienquoc/microfe-ws
   digest: sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d
+- name: ghcr.io/phanthienquoc/auth-service/web
+  newName: ghcr.io/phanthienquoc/auth-service/web
+  newTag: 610fce80afbd62dd33b39ffe1637a1c4a1fd7acd
