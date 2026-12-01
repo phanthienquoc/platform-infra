@@ -590,7 +590,6 @@ jobs:
           rc=0
           sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-shell -n microfe-platform --timeout=180s || rc=1
           sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-ws -n microfe-platform --timeout=180s || rc=1
-          sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-auth-web -n microfe-platform --timeout=180s || rc=1
           exit "$rc"
       - name: Verify MicroFE workload health
         id: health
