@@ -26,6 +26,10 @@ MICROFE_DIGEST = re.compile(
 )
 
 
+AUTH_WEB_TAG = re.compile(r"^ghcr\\.io/phanthienquoc/auth-service/web:[0-9a-f]{40}$")
+AUTH_WEB_DIGEST = re.compile(r"^ghcr\\.io/phanthienquoc/auth-service/web@sha256:[0-9a-f]{64}$")
+
+
 def scalar(value: str) -> str:
     return value.strip().split("#", 1)[0].strip().strip('"').strip("'")
 
