@@ -1079,7 +1079,7 @@ for required in (
     'verify_step_success "Publish immutable images and promote platform-infra" "$step"',
     '"Verify frontend architecture"',
     '"Verify backend architecture"',
-    '"Verify immutable registry digests and ARM64 manifests"',
+    '"Verify immutable registry digests and ARM64 images"',
     '"Notify platform-infra"',
     '"Verify platform-infra release workflow"',
 ):
@@ -1098,7 +1098,7 @@ for required in (
     'Verify frontend architecture',
     'Build backend image',
     'Verify backend architecture',
-    'Verify immutable registry digests and ARM64 manifests',
+    'Verify immutable registry digests and ARM64 images',
     'Notify platform-infra',
     'Verify platform-infra release workflow',
     'missing backend build job',
