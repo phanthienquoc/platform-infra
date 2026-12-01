@@ -147,6 +147,26 @@ make_run completed success > "$tmp_dir/response.json"
 unset MOCK_CURL_FIRST_RESPONSE
 run_validator >/dev/null
 
+# Reusing an already-published immutable tag skips the push, but must still pass
+# the registry digest and ARM64 verification step.
+make_jobs > "$tmp_dir/jobs.json"
+jq '(.jobs[] | select(.name == "Publish immutable images and promote platform-infra") | .steps[] | select(.name == "Publish exact release images")).conclusion = "skipped"' \
+  "$tmp_dir/jobs.json" > "$tmp_dir/jobs-valid.json"
+mv "$tmp_dir/jobs-valid.json" "$tmp_dir/jobs.json"
+run_validator >/dev/null
+
+# A skipped publish without successful registry verification remains a hard failure.
+jq '(.jobs[] | select(.name == "Publish immutable images and promote platform-infra") | .steps[] | select(.name == "Verify immutable registry digests and ARM64 images")).conclusion = "skipped"' \
+  "$tmp_dir/jobs.json" > "$tmp_dir/jobs-invalid.json"
+mv "$tmp_dir/jobs-invalid.json" "$tmp_dir/jobs.json"
+expect_failure "skipped publish without registry digest and ARM64 verification"
+
+make_jobs > "$tmp_dir/jobs.json"
+jq '(.jobs[] | select(.name == "Publish immutable images and promote platform-infra") | .steps[] | select(.name == "Publish exact release images")).conclusion = "failure"' \
+  "$tmp_dir/jobs.json" > "$tmp_dir/jobs-invalid.json"
+mv "$tmp_dir/jobs-invalid.json" "$tmp_dir/jobs.json"
+expect_failure "failed immutable image publish"
+
 make_run completed success "$sample_repo" "$sample_repo" "$sample_path" workflow_dispatch master "$sample_sha" 123456790 > "$tmp_dir/response.json"
 expect_failure "run ID mismatch"
 make_run completed success > "$tmp_dir/response.json"
@@ -194,8 +214,6 @@ for spec in \
   "Build backend (native ARM64)|Verify backend architecture" \
   "Build backend (native ARM64)|Export and validate backend image" \
   "Publish immutable images and promote platform-infra|Load and validate exact release images" \
-  "Publish immutable images and promote platform-infra|Publish exact release images" \
-  "Publish immutable images and promote platform-infra|Verify immutable registry digests and ARM64 images" \
   "Publish immutable images and promote platform-infra|Notify platform-infra" \
   "Publish immutable images and promote platform-infra|Verify platform-infra release workflow"; do
   job="${spec%%|*}"
