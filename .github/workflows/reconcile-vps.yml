@@ -529,9 +529,14 @@ jobs:
           fi
       - name: Verify Auth runtime Secret
         run: sudo /usr/local/sbin/platform-kubectl verify-auth-secret
-      - name: Verify Auth rollout
+      - name: Verify Auth API and Web rollouts
         if: ${{ needs.reconcile.outputs.drift == 'true' }}
-        run: sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-auth -n microfe-platform --timeout=180s
+        run: |
+          set -u
+          rc=0
+          sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-auth -n microfe-platform --timeout=180s || rc=1
+          sudo /usr/local/sbin/platform-kubectl rollout status deployment/microfe-auth-web -n microfe-platform --timeout=180s || rc=1
+          exit "$rc"
       - name: Verify Auth HTTPS
         run: |
           set -euo pipefail

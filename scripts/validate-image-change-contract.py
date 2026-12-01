@@ -26,6 +26,10 @@ MICROFE_DIGEST = re.compile(
 )
 
 
+AUTH_WEB_TAG = re.compile(r"^ghcr\.io/phanthienquoc/auth-service/web:[0-9a-f]{40}$")
+AUTH_WEB_DIGEST = re.compile(r"^ghcr\.io/phanthienquoc/auth-service/web@sha256:[0-9a-f]{64}$")
+
+
 def scalar(value: str) -> str:
     return value.strip().split("#", 1)[0].strip().strip('"').strip("'")
 
@@ -93,6 +97,13 @@ def validate_diff(diff: str) -> tuple[list[str], int]:
                             f"digest; placeholder/mutable references are forbidden, "
                             f"got {image!r}"
                         )
+                elif image.startswith("ghcr.io/phanthienquoc/auth-service/web"):
+                    inspected += 1
+                    if not (AUTH_WEB_TAG.fullmatch(image) or AUTH_WEB_DIGEST.fullmatch(image)):
+                        errors.append(
+                            f"{path}: Auth Web image must use a full source SHA or sha256 digest; "
+                            f"placeholder/mutable references are forbidden, got {image!r}"
+                        )
 
     return errors, inspected
 
@@ -144,6 +155,21 @@ def self_test() -> None:
         (
             "valid MicroFE digest image",
             f"+++ b/platform/microfe/shell/deployment.yaml\n+          image: ghcr.io/phanthienquoc/microfe-shell@{digest}\n",
+            True,
+        ),
+        (
+            "valid Auth Web source SHA image",
+            f"+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web:{sha}\n",
+            True,
+        ),
+        (
+            "invalid Auth Web mutable image",
+            "+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web:latest\n",
+            False,
+        ),
+        (
+            "valid Auth Web digest image",
+            f"+++ b/platform/microfe/auth-web.yaml\n+          image: ghcr.io/phanthienquoc/auth-service/web@{digest}\n",
             True,
         ),
     ]

@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microfe-auth-web
+  namespace: microfe-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microfe-auth-web
+  template:
+    metadata:
+      labels:
+        app: microfe-auth-web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/phanthienquoc/auth-service/web:610fce80afbd62dd33b39ffe1637a1c4a1fd7acd
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /authorize
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /authorize
+              port: 3000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microfe-auth-web
+  namespace: microfe-platform
+spec:
+  selector:
+    app: microfe-auth-web
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
