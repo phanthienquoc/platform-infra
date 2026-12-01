@@ -59,16 +59,14 @@ def validate(objects: list[dict[str, Any]]) -> str:
     ]
     if len(rules) != 1:
         fail(f"expected exactly one auth.mrcute.space Ingress rule, found {len(rules)}")
-    auth_paths = [
-        item
-        for item in rules[0].get("http", {}).get("paths", [])
-        if item.get("path") == "/"
-        and item.get("pathType") == "Prefix"
-        and item.get("backend", {}).get("service", {}).get("name") == "microfe-auth"
-        and item.get("backend", {}).get("service", {}).get("port", {}).get("number") == 80
-    ]
-    if len(auth_paths) != 1:
-        fail("auth.mrcute.space / Prefix route must target Service microfe-auth:80")
+    routes = rules[0].get("http", {}).get("paths", [])
+    actual_routes = {
+        (item.get("path"), item.get("backend", {}).get("service", {}).get("name"), item.get("backend", {}).get("service", {}).get("port", {}).get("number"))
+        for item in routes if item.get("pathType") == "Prefix"
+    }
+    expected_routes = {("/auth", "microfe-auth", 80), ("/api", "microfe-auth", 80), ("/", "auth-web", 3000)}
+    if actual_routes != expected_routes:
+        fail("auth host must route /auth and /api to microfe:80 and / to auth-web:3000")
 
     service = exactly_one(objects, "Service", "microfe-auth")
     if service.get("spec", {}).get("selector") != {"app": "microfe-auth"}:
@@ -124,6 +122,27 @@ def validate(objects: list[dict[str, Any]]) -> str:
         if http_get.get("path") != expected_path or http_get.get("port") != 4010:
             fail(f"{probe_name} must use HTTP {expected_path} on port 4010")
 
+    web_service = exactly_one(objects, "Service", "auth-web")
+    if web_service.get("spec", {}).get("selector") != {"app.kubernetes.io/name": "auth-web"}:
+        fail("auth-web Service selector is invalid")
+    if not any(port.get("port") == 3000 and port.get("targetPort") == "http" for port in web_service.get("spec", {}).get("ports", [])):
+        fail("auth-web Service must route port 3000 to named http target")
+    web_deployment = exactly_one(objects, "Deployment", "auth-web")
+    web_pod = web_deployment.get("spec", {}).get("template", {}).get("spec", {})
+    web_container = next((item for item in web_pod.get("containers", []) if item.get("name") == "auth-web"), None)
+    if web_container is None:
+        fail("auth-web Deployment must contain one auth-web container")
+    if not re.fullmatch(r"ghcr\.io/phanthienquoc/auth-service/web(?::[0-9a-f]{40}|@sha256:[0-9a-f]{64})", web_container.get("image", "")):
+        fail("Auth Web image must use a full immutable SHA tag or digest")
+    if web_pod.get("automountServiceAccountToken") is not False:
+        fail("auth-web must disable service-account token mounting")
+    if web_container.get("securityContext", {}).get("readOnlyRootFilesystem") is not True:
+        fail("auth-web must use a read-only root filesystem")
+    for probe_name in ("startupProbe", "readinessProbe", "livenessProbe"):
+        probe = web_container.get(probe_name, {}).get("httpGet", {})
+        if probe.get("path") != "/authorize" or probe.get("port") != "http":
+            fail(f"auth-web {probe_name} must probe /authorize")
+
     return image
 
 
@@ -139,11 +158,9 @@ def fixture() -> list[dict[str, Any]]:
                         "host": "auth.mrcute.space",
                         "http": {
                             "paths": [
-                                {
-                                    "path": "/",
-                                    "pathType": "Prefix",
-                                    "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}},
-                                }
+                                {"path": "/auth", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/api", "pathType": "Prefix", "backend": {"service": {"name": "microfe-auth", "port": {"number": 80}}}},
+                                {"path": "/", "pathType": "Prefix", "backend": {"service": {"name": "auth-web", "port": {"number": 3000}}}},
                             ]
                         },
                     }
@@ -193,6 +210,35 @@ def fixture() -> list[dict[str, Any]]:
         },
         {
             "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {"name": "auth-web", "namespace": NAMESPACE},
+            "spec": {"selector": {"app.kubernetes.io/name": "auth-web"}, "ports": [{"port": 3000, "targetPort": "http"}]},
+        },
+        {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "metadata": {"name": "auth-web", "namespace": NAMESPACE},
+            "spec": {
+                "selector": {"matchLabels": {"app.kubernetes.io/name": "auth-web"}},
+                "template": {
+                    "metadata": {"labels": {"app.kubernetes.io/name": "auth-web"}},
+                    "spec": {
+                        "automountServiceAccountToken": False,
+                        "containers": [{
+                            "name": "auth-web",
+                            "image": "ghcr.io/phanthienquoc/auth-service/web:b569ab78810e63acb6a6240e93d48fdd4d6d10d3",
+                            "ports": [{"containerPort": 3000}],
+                            "securityContext": {"readOnlyRootFilesystem": True},
+                            "startupProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                            "readinessProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                            "livenessProbe": {"httpGet": {"path": "/authorize", "port": "http"}},
+                        }],
+                    },
+                },
+            },
+        },
+        {
+            "apiVersion": "v1",
             "kind": "ConfigMap",
             "metadata": {"name": "microfe-auth-config", "namespace": NAMESPACE},
             "data": {
@@ -227,8 +273,8 @@ def self_test() -> None:
         ("wrong Deployment selector", lambda docs: docs[2]["spec"]["selector"]["matchLabels"].update({"app": "other"})),
         ("mutable image tag", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0].update({"image": "ghcr.io/phanthienquoc/auth-service/auth:latest"})),
         ("missing runtime secret", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0]["env"].pop()),
-        ("wrong JWT issuer", lambda docs: docs[3]["data"].update({"JWT_ISSUER": "https://wrong.example"})),
-        ("missing JWT audience", lambda docs: docs[3]["data"].update({"JWT_AUDIENCE": ""})),
+        ("wrong JWT issuer", lambda docs: docs[5]["data"].update({"JWT_ISSUER": "https://wrong.example"})),
+        ("missing JWT audience", lambda docs: docs[5]["data"].update({"JWT_AUDIENCE": ""})),
         ("missing readiness probe", lambda docs: docs[2]["spec"]["template"]["spec"]["containers"][0].pop("readinessProbe")),
     ]
     for name, mutate in cases:

@@ -27,9 +27,15 @@ spec:
     - host: auth.mrcute.space
       http:
         paths:
-          - path: /
+          - path: /auth
             pathType: Prefix
             backend: {service: {name: microfe-auth, port: {number: 80}}}
+          - path: /api
+            pathType: Prefix
+            backend: {service: {name: microfe-auth, port: {number: 80}}}
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: auth-web, port: {number: 3000}}}
     - host: ws.mrcute.space
       http:
         paths:
