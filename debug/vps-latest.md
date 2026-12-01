@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-01T12:07:12+00:00
+Generated: 2026-12-01T16:41:06+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.6Gi       1.0Gi        87Mi        18Gi        19Gi
+Mem:            23Gi       3.6Gi       540Mi        86Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   27G   19G  59% /
+/dev/sda1        45G   29G   17G  64% /
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   27G   19G  59% /
-disk_pressure: normal (59%)
- 12:07:12 up 213 days, 21:57,  1 user,  load average: 0.46, 0.18, 0.13
+/dev/sda1        45G   29G   17G  64% /
+disk_pressure: normal (64%)
+ 16:41:06 up 214 days,  2:31,  1 user,  load average: 0.11, 0.12, 0.09
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -34,25 +34,25 @@ disk_pressure: normal (59%)
 72K	/var/log/unified-monitoring-agent
 76K	/var/log/containers
 144K	/var/log/apt
-15M	/var/log/oracle-cloud-agent
+16M	/var/log/oracle-cloud-agent
 236M	/var/lib/rancher/k3s
 236M	/var/lib/rancher/k3s/data
 2.4G	/var/log/journal
 2.5G	/var/log
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-3451646 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+3657763 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 2 months 9 days ago
    Main PID: 1309484 (runsvc.sh)
       Tasks: 48 (limit: 28686)
-     Memory: 1.4G
-        CPU: 16h 11min 14.321s
+     Memory: 1.3G
+        CPU: 16h 13min 4.957s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
              ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─3451646 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─3657763 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -69,6 +69,7 @@ Build Cache     31        0         519.4MB   154.4MB
 ## Updates
 Listing...
 apparmor/jammy-updates 3.0.4-2ubuntu2.5 arm64 [upgradable from: 3.0.4-2ubuntu2.4]
+ca-certificates/jammy-updates,jammy-security 20261130ubuntu0.22.04.1 all [upgradable from: 20260816ubuntu0.22.04.2]
 cloud-init/jammy-updates 26.1-0ubuntu1~22.04.1 all [upgradable from: 25.2-0ubuntu1~22.04.1]
 containerd.io/jammy 2.4.2-4~ubuntu.22.04~jammy arm64 [upgradable from: 2.2.1-1~ubuntu.22.04~jammy]
 distro-info/jammy-updates 1.1ubuntu0.3 arm64 [upgradable from: 1.1ubuntu0.2]
@@ -79,19 +80,28 @@ docker-ce/jammy 5:29.10.1-1~ubuntu.22.04~jammy arm64 [upgradable from: 5:29.1.3-
 docker-compose-plugin/jammy 5.8.1-1~ubuntu.22.04~jammy arm64 [upgradable from: 5.0.1-1~ubuntu.22.04~jammy]
 fwupd/jammy-updates 2.0.20-1ubuntu2~22.04.2 arm64 [upgradable from: 1.7.9-1~22.04.3]
 iproute2/jammy-updates 5.15.0-1ubuntu2.2 arm64 [upgradable from: 5.15.0-1ubuntu2]
+jq/jammy-security 1.6-2.1ubuntu3.3 arm64 [upgradable from: 1.6-2.1ubuntu3.2]
 landscape-common/jammy-updates 23.02-0ubuntu1~22.04.7 arm64 [upgradable from: 23.02-0ubuntu1~22.04.6]
 libapparmor1/jammy-updates 3.0.4-2ubuntu2.5 arm64 [upgradable from: 3.0.4-2ubuntu2.4]
 libaudit-common/jammy-updates 1:3.0.7-1ubuntu0.1 all [upgradable from: 1:3.0.7-1build1]
 libaudit1/jammy-updates 1:3.0.7-1ubuntu0.1 arm64 [upgradable from: 1:3.0.7-1build1]
+libevent-core-2.1-7/jammy-updates,jammy-security 2.1.12-stable-1ubuntu0.3 arm64 [upgradable from: 2.1.12-stable-1ubuntu0.2]
+libexpat1/jammy-updates,jammy-security 2.4.7-1ubuntu0.11 arm64 [upgradable from: 2.4.7-1ubuntu0.10]
 libglib2.0-0/jammy-updates 2.72.4-0ubuntu2.11 arm64 [upgradable from: 2.72.4-0ubuntu2.10]
 libglib2.0-bin/jammy-updates 2.72.4-0ubuntu2.11 arm64 [upgradable from: 2.72.4-0ubuntu2.10]
 libglib2.0-data/jammy-updates 2.72.4-0ubuntu2.11 all [upgradable from: 2.72.4-0ubuntu2.10]
+libicu70/jammy-updates,jammy-security 70.1-2ubuntu1.1 arm64 [upgradable from: 70.1-2]
 libjcat1/jammy-updates 0.2.3-1~ubuntu0.22.04.1 arm64 [upgradable from: 0.1.9-1]
+libjq1/jammy-security 1.6-2.1ubuntu3.3 arm64 [upgradable from: 1.6-2.1ubuntu3.2]
 libldap-2.5-0/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 arm64 [upgradable from: 2.5.19+dfsg-0ubuntu0.22.04.1]
 libldap-common/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 all [upgradable from: 2.5.19+dfsg-0ubuntu0.22.04.1]
 libnetplan0/jammy-updates 0.107.1-3ubuntu0.22.04.5 arm64 [upgradable from: 0.106.1-7ubuntu0.22.04.4]
 libnftables1/jammy-updates 1.0.2-1ubuntu3.1 arm64 [upgradable from: 1.0.2-1ubuntu3]
 libopeniscsiusr/jammy-updates 2.1.5-1ubuntu1.3 arm64 [upgradable from: 2.1.5-1ubuntu1.1]
+libsasl2-2/jammy-updates,jammy-security 2.1.27+dfsg2-3ubuntu1.3 arm64 [upgradable from: 2.1.27+dfsg2-3ubuntu1.2]
+libsasl2-modules-db/jammy-updates,jammy-security 2.1.27+dfsg2-3ubuntu1.3 arm64 [upgradable from: 2.1.27+dfsg2-3ubuntu1.2]
+libsasl2-modules/jammy-updates,jammy-security 2.1.27+dfsg2-3ubuntu1.3 arm64 [upgradable from: 2.1.27+dfsg2-3ubuntu1.2]
+libslang2/jammy-updates,jammy-security 2.3.2-5ubuntu0.1 arm64 [upgradable from: 2.3.2-5build4]
 libxmlb2/jammy-updates 0.3.24-1~ubuntu0.22.04.1 arm64 [upgradable from: 0.3.6-2build1]
 lshw/jammy-updates 02.19.git.2021.06.19.996aaad9c7-2ubuntu0.22.04.1 arm64 [upgradable from: 02.19.git.2021.06.19.996aaad9c7-2build1]
 nano/jammy-updates 6.2-1ubuntu0.3 arm64 [upgradable from: 6.2-1ubuntu0.2]
@@ -102,6 +112,7 @@ open-vm-tools/jammy-updates 2:12.3.5-3~ubuntu0.22.04.4 arm64 [upgradable from: 2
 python3-attr/jammy-updates 21.2.0-1ubuntu1 all [upgradable from: 21.2.0-1]
 python3-distro-info/jammy-updates 1.1ubuntu0.3 all [upgradable from: 1.1ubuntu0.2]
 python3-distupgrade/jammy-updates 1:22.04.21 all [upgradable from: 1:22.04.20]
+rsync/jammy-updates,jammy-security 3.2.8-0ubuntu0.22.04.1 arm64 [upgradable from: 3.2.7-0ubuntu0.22.04.7]
 snapd/jammy-updates 2.78+ubuntu22.04 arm64 [upgradable from: 2.76.3+ubuntu22.04.1]
 tmux/jammy-updates 3.2a-4ubuntu0.3 arm64 [upgradable from: 3.2a-4ubuntu0.2]
 ubuntu-advantage-tools/jammy-updates 38ubuntu0~22.04 all [upgradable from: 37.2ubuntu~22.04.1]
@@ -149,15 +160,15 @@ cert-manager-cainjector-b644b66f7-l8jdq   1/1     Running   1 (98d ago)   98d   
 cert-manager-webhook-76d97df888-wwq49     1/1     Running   0             98d   10.42.0.99    tce-k3s-01   <none>           <none>
 -- namespace microfe-platform --
 NAME                             READY   STATUS    RESTARTS   AGE     IP            NODE         NOMINATED NODE   READINESS GATES
-microfe-auth-6bbc4b7f74-4g4kp    1/1     Running   0          33h     10.42.0.219   tce-k3s-01   <none>           <none>
+microfe-auth-6bbc4b7f74-4g4kp    1/1     Running   0          38h     10.42.0.219   tce-k3s-01   <none>           <none>
 microfe-shell-7b44b44dfb-ln4sw   1/1     Running   0          30d     10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28      1/1     Running   0          30d     10.42.0.152   tce-k3s-01   <none>           <none>
-mrcute-intro-6fd77b5495-tf6xj    1/1     Running   0          4d11h   10.42.0.213   tce-k3s-01   <none>           <none>
+mrcute-intro-6fd77b5495-tf6xj    1/1     Running   0          4d16h   10.42.0.213   tce-k3s-01   <none>           <none>
 nats-7bc8d9f768-q682m            1/1     Running   0          53d     10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
-tce-frontend-584547f57b-hb726   1/1     Running   0          24h   10.42.0.220   tce-k3s-01   <none>           <none>
-tce-service-974fcdd8c-99mq2     1/1     Running   0          24h   10.42.0.221   tce-k3s-01   <none>           <none>
+tce-frontend-66bb58ffd6-2848c   1/1     Running   0          46m   10.42.0.223   tce-k3s-01   <none>           <none>
+tce-service-7fc4645ccf-shpmz    1/1     Running   0          46m   10.42.0.224   tce-k3s-01   <none>           <none>
 -- namespace k3s-debug --
 
 ### Pod imageID evidence
@@ -177,8 +188,8 @@ microfe-platform	microfe-shell-7b44b44dfb-ln4sw	container	shell	sha256:d6d34a138
 microfe-platform	microfe-ws-5bc979dd77-txd28	container	ws	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	true	0
 microfe-platform	mrcute-intro-6fd77b5495-tf6xj	container	nginx	docker.io/nginxinc/nginx-unprivileged:1.27-alpine	docker.io/nginxinc/nginx-unprivileged@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0	true	0
 microfe-platform	nats-7bc8d9f768-q682m	container	nats	docker.io/library/nats:2.12-alpine	docker.io/library/nats@sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6	true	0
-tce-prod	tce-frontend-584547f57b-hb726	container	frontend	ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-e75e338	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:0416f01f3cce813ead623403ee354d7e5ff4160d1bfc24c020cfd9387da3ec27	true	0
-tce-prod	tce-service-974fcdd8c-99mq2	container	service	ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-e75e338	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:1dc9d8c2136598a748bbb0aafc615a71aeb3f2a5099c335859536212723f35f0	true	0
+tce-prod	tce-frontend-66bb58ffd6-2848c	container	frontend	ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19	true	0
+tce-prod	tce-service-7fc4645ccf-shpmz	container	service	ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:cc684cda58ef8273607082fb8022155f71ac963dc3ab026ffb95edb573f45dc6	true	0
 
 ### Deployments
 NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
@@ -195,7 +206,7 @@ keycloak        0/0     0            0           46d
 microfe-auth    1/1     1            1           56d
 microfe-shell   1/1     1            1           56d
 microfe-ws      1/1     1            1           56d
-mrcute-intro    1/1     1            1           4d11h
+mrcute-intro    1/1     1            1           4d16h
 nats            1/1     1            1           53d
 NAME           READY   UP-TO-DATE   AVAILABLE   AGE
 tce-frontend   1/1     1            1           98d
@@ -212,16 +223,16 @@ pvc-9aed95ca-8365-46a4-a06a-d8f26d600456   1Gi        RWO            Delete     
 ### Recent failure events
 
 ### TCE service diagnostics (last 2h; redacted)
-NAME                          READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
-tce-service-974fcdd8c-99mq2   1/1     Running   0          24h   10.42.0.221   tce-k3s-01   <none>           <none>
+NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
+tce-service-7fc4645ccf-shpmz   1/1     Running   0          46m   10.42.0.224   tce-k3s-01   <none>           <none>
 
 ### CRI image inventory
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
 ghcr.io/phanthienquoc/auth-service/auth:prod-v1.0.0-ceb2688	ghcr.io/phanthienquoc/auth-service/auth@sha256:15bd51d68155a3b0cbc732e3baa148fc123aafb11b4290e6f66aa252969cdfc7	sha256:b247ff3f816a52c88fed8ef366c5c5996a6cdaccb89ee223701328c88d4c1b8d	false	71649563
-	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
 	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
-ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-e75e338	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:1dc9d8c2136598a748bbb0aafc615a71aeb3f2a5099c335859536212723f35f0	sha256:d16e4e0a92f04c63bd4777c1b3f967c70da62df6c2f50c796b8daef0cc2e7e09	false	457620530
-ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-e75e338	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:0416f01f3cce813ead623403ee354d7e5ff4160d1bfc24c020cfd9387da3ec27	sha256:3f6764e54b88e7d88ceca48e9386d4f5601332efad7b3777610453353edd5e6e	false	75833971
+	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
+ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:cc684cda58ef8273607082fb8022155f71ac963dc3ab026ffb95edb573f45dc6	sha256:fcae061bdc483728f61840f8003403af0b2d4f23ba8f9ba81f32108b5cb03750	false	445296540
+ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19	sha256:f6cd9a911bf58e238ecaa0a51c2c33769bde923504f32b814c2efc20e6112544	false	76148525
 quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	sha256:187d7de7d1d04dd40dbc62236b0e75eea4a0ae336b0de824c6e27e28fb102381	false	11030656
 quay.io/jetstack/cert-manager-controller:v1.21.1	quay.io/jetstack/cert-manager-controller@sha256:416a2d76870d996460e62bd7f521bf14fa017be9e3e904aab92163a331fcb61a	sha256:5283ffc3ebd6cf46ecf84f5e56730734b3de8d3de456c3a909f0077b5337c55d	false	22296047
 quay.io/jetstack/cert-manager-webhook:v1.21.1	quay.io/jetstack/cert-manager-webhook@sha256:d8b3961b51c8c7320633f8208dc46bf88aa13804d0f7cbe48a096b2c523cee42	sha256:4694bc08f6c866b0820ff7e82d673029b6d48ba0aaf79af528987ca114f426ec	false	17710712
@@ -232,7 +243,7 @@ Containers in active platform namespaces (container ID, name, image reference, s
 
 ### GitOps drift
 Prepared checksum-verified cert-manager v1.21.1 manifest.
-status: clean
+status: drift-detected
 
 ### Active platform workload images, services and ingress
 -- namespace default --
@@ -269,16 +280,16 @@ keycloak        ClusterIP   10.43.142.95   <none>        80/TCP,9000/TCP     46d
 microfe-auth    ClusterIP   10.43.83.168   <none>        80/TCP              56d
 microfe-shell   ClusterIP   10.43.6.23     <none>        80/TCP              56d
 microfe-ws      ClusterIP   10.43.86.34    <none>        8080/TCP            56d
-mrcute-intro    ClusterIP   10.43.38.34    <none>        80/TCP              4d11h
+mrcute-intro    ClusterIP   10.43.38.34    <none>        80/TCP              4d16h
 nats            ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   53d
 NAME                               CLASS     HOSTS                                                ADDRESS      PORTS     AGE
 keycloak-public                    traefik   sso.mrcute.space                                     10.0.0.120   80, 443   46d
 keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   34d
 microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   56d
-mrcute-root                        traefik   mrcute.space                                         10.0.0.120   80, 443   4d11h
+mrcute-root                        traefik   mrcute.space                                         10.0.0.120   80, 443   4d16h
 -- namespace tce-prod --
-tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-e75e338
-tce-prod   tce-service    ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-e75e338
+tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004
+tce-prod   tce-service    ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004
 NAME           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
 tce-frontend   ClusterIP   10.43.99.130    <none>        80/TCP     98d
 tce-service    ClusterIP   10.43.189.227   <none>        8210/TCP   98d
@@ -298,5 +309,5 @@ keycloak   0/0     0            0           46d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.056553s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.049508s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.110905s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.050029s remote_ip=132.226.175.206
