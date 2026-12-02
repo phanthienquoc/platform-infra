@@ -33,6 +33,7 @@ on:
     types:
       - tce-release-requested
       - auth-image-published
+      - auth-web-image-published
       - microfe-images-published
 
 permissions:
@@ -482,6 +483,219 @@ jobs:
           echo "::error::TCE release $RELEASE did not converge on GitOps master within the readiness window."
           exit 1
 
+
+  promote-auth-web:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'auth-web-image-published'
+    name: Promote Auth Web immutable image digest
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout infrastructure
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+
+      - name: Validate exact Auth Web publication payload
+        env:
+          EVENT_FILE: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          jq -e '
+            . as $event
+            | ($event.client_payload // null) as $p
+            | ($event.action == "auth-web-image-published")
+              and ($p | type == "object")
+              and ($p | keys == ["app","commit","component","source_event","source_head_sha","source_run_attempt","source_run_id","source_workflow_path","tag","web_digest"])
+              and ($p.app == "auth-service")
+              and ($p.component == "web")
+              and ($p.commit | type == "string" and test("^[0-9a-f]{40}$"))
+              and ($p.source_head_sha == $p.commit)
+              and ($p.source_event == "workflow_dispatch")
+              and ($p.source_run_id | type == "string" and test("^[1-9][0-9]*$"))
+              and ($p.source_run_attempt | type == "string" and test("^[1-9][0-9]*$"))
+              and ($p.source_workflow_path == ".github/workflows/web-release.yml")
+              and ($p.tag == $p.commit)
+              and ($p.web_digest | type == "string" and test("^sha256:[0-9a-f]{64}$"))
+          ' "$EVENT_FILE" >/dev/null || { echo "::error::Auth Web dispatch payload failed schema validation."; exit 1; }
+
+      - name: Verify Auth Web publisher run provenance
+        env:
+          SOURCE_RUN_ID: ${{ github.event.client_payload.source_run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}
+          SOURCE_WORKFLOW_PATH: ${{ github.event.client_payload.source_workflow_path }}
+          SOURCE_EVENT: ${{ github.event.client_payload.source_event }}
+          SOURCE_HEAD_SHA: ${{ github.event.client_payload.source_head_sha }}
+          SOURCE_COMMIT: ${{ github.event.client_payload.commit }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[1-9][0-9]*$ && "$SOURCE_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          [[ "$SOURCE_WORKFLOW_PATH" == ".github/workflows/web-release.yml" && "$SOURCE_EVENT" == "workflow_dispatch" ]]
+          [[ "$SOURCE_HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$SOURCE_HEAD_SHA" == "$SOURCE_COMMIT" ]]
+          response="$(curl --fail-with-body --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/phanthienquoc/phanthienquoc-authentication/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --argjson id "$SOURCE_RUN_ID" --arg attempt "$SOURCE_RUN_ATTEMPT" --arg sha "$SOURCE_COMMIT" '
+            .id == $id and .run_attempt == ($attempt|tonumber)
+            and .repository.full_name == "phanthienquoc/phanthienquoc-authentication"
+            and .head_repository.full_name == "phanthienquoc/phanthienquoc-authentication"
+            and .path == ".github/workflows/web-release.yml"
+            and .event == "workflow_dispatch" and .head_branch == "master"
+            and .head_sha == $sha and .status == "completed" and .conclusion == "success"
+          ' <<< "$response" >/dev/null || { echo "::error::Auth Web source run provenance or successful conclusion did not match."; exit 1; }
+          jobs="$(curl --fail-with-body --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/phanthienquoc/phanthienquoc-authentication/actions/runs/$SOURCE_RUN_ID/jobs?per_page=100")"
+          jq -e '
+            [.jobs[] | select(.name == "verify" or .name == "publish")] as $required
+            | ($required | length == 2)
+              and all($required[]; .status == "completed" and .conclusion == "success")
+          ' <<< "$jobs" >/dev/null || { echo "::error::Auth Web verify/publish jobs were not both successful."; exit 1; }
+
+      - name: Verify published Auth Web image tag and digest in GHCR
+        env:
+          GHCR_USERNAME: ${{ vars.GHCR_USERNAME || github.repository_owner }}
+          GHCR_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          TAG: ${{ github.event.client_payload.tag }}
+          EXPECTED_DIGEST: ${{ github.event.client_payload.web_digest }}
+          IMAGE: ghcr.io/phanthienquoc/auth-service/web
+        run: |
+          set -euo pipefail
+          [[ -n "$GHCR_USERNAME" && -n "$GHCR_TOKEN" ]] || { echo "::error::GHCR read credentials are not configured."; exit 1; }
+          GHCR_USERNAME="$GHCR_USERNAME" GHCR_TOKEN="$GHCR_TOKEN" GHCR_EXPECTED_DIGEST="$EXPECTED_DIGEST" GHCR_IMAGE_REFERENCE="$IMAGE:$TAG" bash scripts/validate-ghcr-image-reference.sh
+          GHCR_USERNAME="$GHCR_USERNAME" GHCR_TOKEN="$GHCR_TOKEN" GHCR_IMAGE_REFERENCE="$IMAGE@$EXPECTED_DIGEST" bash scripts/validate-ghcr-image-reference.sh
+
+      - name: Install pinned kubectl for Auth Web manifest render
+        env:
+          KUBECTL_VERSION: v1.36.3
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) kubectl_arch=amd64 ;;
+            aarch64|arm64) kubectl_arch=arm64 ;;
+            *) echo "Unsupported runner architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSLo kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl"
+          curl -fsSLo kubectl.sha256 "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256"
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+          kubectl version --client=true
+
+      - name: Update Auth Web digest in GitOps
+        env:
+          WEB_DIGEST: ${{ github.event.client_payload.web_digest }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+
+          path = Path("platform/auth-service/kustomization.yaml")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          name = "ghcr.io/phanthienquoc/auth-service/web"
+          starts = [i for i, line in enumerate(lines) if line.strip() == f"- name: {name}"]
+          if len(starts) != 1:
+              raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(starts)}")
+
+          start = starts[0]
+          end = next(
+              (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- name:")),
+              len(lines),
+          )
+          fields = [
+              i
+              for i in range(start + 1, end)
+              if lines[i].strip().startswith(("digest:", "newTag:"))
+          ]
+          if len(fields) != 1:
+              raise SystemExit(f"Expected exactly one Auth Web tag/digest field, got {len(fields)}")
+
+          digest = os.environ["WEB_DIGEST"]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              raise SystemExit("Invalid immutable Auth Web digest")
+
+          field = fields[0]
+          indent = lines[field][:len(lines[field]) - len(lines[field].lstrip())]
+          lines[field] = f"{indent}digest: {digest}"
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          kubectl kustomize platform/auth-service > /tmp/auth-rendered.yaml
+          grep -Fq "image: ghcr.io/phanthienquoc/auth-service/web@${WEB_DIGEST}" /tmp/auth-rendered.yaml
+
+      - name: Restrict promotion to Auth Web image digest only
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only)" = "platform/auth-service/kustomization.yaml"
+          git diff --check
+
+      - name: Create Auth Web promotion PR
+        id: promotion
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1
+        with:
+          token: ${{ github.token }}
+          branch: automation/promote-auth-service-web-${{ github.event.client_payload.commit }}
+          delete-branch: true
+          title: "chore: promote auth-service/web ${{ github.event.client_payload.tag }}"
+          commit-message: "chore: promote auth-service/web ${{ github.event.client_payload.tag }}"
+          body: |
+            Automated Auth Web-only immutable image digest promotion.
+            - Source commit: ${{ github.event.client_payload.commit }}
+            - Source publisher run: ${{ github.event.client_payload.source_run_id }}
+            - Web image digest: ${{ github.event.client_payload.web_digest }}
+
+      - name: Validate exact promotion PR head and CI
+        id: validate-pr
+        if: steps.promotion.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.promotion.outputs.pull-request-number }}
+          PR_HEAD_SHA: ${{ steps.promotion.outputs.pull-request-head-sha }}
+          PR_BRANCH: ${{ steps.promotion.outputs.pull-request-branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: bash scripts/validate-promotion-pr.sh
+
+      - name: Merge verified Auth Web promotion PR
+        if: steps.promotion.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.promotion.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.validate-pr.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$HEAD_SHA"
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+
+      - name: Verify Auth Web digest converged on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DIGEST: ${{ github.event.client_payload.web_digest }}
+          SOURCE_COMMIT: ${{ github.event.client_payload.commit }}
+          RELEASE_TAG: ${{ github.event.client_payload.tag }}
+          PROMOTION_RUN_ID: ${{ github.run_id }}
+          PROMOTION_RUN_ATTEMPT: ${{ github.run_attempt }}
+          PROMOTION_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin master
+          remote_manifest="$(git show origin/master:platform/auth-service/kustomization.yaml)"
+          remote_digest="$(awk '/name: ghcr.io\/phanthienquoc\/auth-service\/web/{found=1;next} found && /digest:/{print $2;exit}' <<< "$remote_manifest")"
+          test "$remote_digest" = "$EXPECTED_DIGEST"
+          gh api --method POST -H "Accept: application/vnd.github+json" \
+            "/repos/$GITHUB_REPOSITORY/dispatches" \
+            -f event_type="gitops-promoted-ready" \
+            -f "client_payload[app]=auth-service" \
+            -f "client_payload[component]=web" \
+            -f "client_payload[release]=$RELEASE_TAG" \
+            -f "client_payload[source_commit]=$SOURCE_COMMIT" \
+            -f "client_payload[promotion_run_id]=$PROMOTION_RUN_ID" \
+            -f "client_payload[promotion_run_attempt]=$PROMOTION_RUN_ATTEMPT" \
+            -f "client_payload[promotion_workflow_path]=.github/workflows/gitops-image-promotion.yml" \
+            -f "client_payload[promotion_head_sha]=$PROMOTION_HEAD_SHA"
+          echo "Triggered Auth Web production reconciliation for $RELEASE_TAG ($EXPECTED_DIGEST)."
 
   promote:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') || (github.event_name == 'repository_dispatch' && github.event.action == 'auth-image-published')

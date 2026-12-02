@@ -856,7 +856,7 @@ if "`PLATFORM_INFRA_AUTOMATION_TOKEN`" in credentials_key:
     fail("credentials-key.md must not list the retired GitOps automation PAT.")
 
 # The generic promotion receiver is Auth-only; TCE and MicroFE use dedicated jobs.
-if promotion.count("          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}") != 2:
+if promotion.count("          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}") != 3:
     fail("TCE and MicroFE promotion jobs must receive the source Actions run attempt.")
 if "- auth-image-published" not in promotion:
     fail("GitOps promotion must consume the Auth immutable-digest event.")
@@ -2197,6 +2197,39 @@ for required in (
     if required not in auth_payload_tests.read_text(encoding="utf-8"):
         fail(f"Auth dispatch payload regression tests are missing: {required}")
 
+
+# Auth Web's GitOps-ready event must enter the existing Auth-service runtime lane.
+reconcile_target = read("reconcile-vps.yml")
+if "github.event.client_payload.component == 'web'" not in reconcile_target:
+    fail("Auth Web GitOps-ready dispatch must be normalized to the Auth-service reconciliation lane.")
+# Auth Web is an independent immutable-image lane. It must preserve the existing
+# Auth API promotion contract while requiring source-run provenance, a digest-only
+# GitOps edit, a verified PR merge and a shared Auth-service reconciliation.
+auth_web_job = promotion.split("  promote-auth-web:", 1)[1].split("  promote:", 1)[0]
+for required in (
+    "auth-web-image-published",
+    "Promote Auth Web immutable image digest",
+    '($p.component == "web")',
+    'github.event.client_payload.web_digest',
+    "Verify Auth Web publisher run provenance",
+    '[.jobs[] | select(.name == "verify" or .name == "publish")]',
+    'and all($required[]; .status == "completed" and .conclusion == "success")',
+    "validate-ghcr-image-reference.sh",
+    "platform/auth-service/kustomization.yaml",
+    "git diff --check",
+    "validate-promotion-pr.sh",
+    "gh pr merge",
+    "gitops-promoted-ready",
+    'client_payload[component]=web',
+):
+    if required not in auth_web_job:
+        fail(f"Auth Web immutable promotion contract is missing: {required}")
+if promotion.find("auth-web-image-published") < 0:
+    fail("GitOps image promotion must subscribe to the Auth Web publisher event.")
+if "Promote Auth Web immutable image digest" not in (ROOT / "scripts" / "verify-gitops-ready-dispatch.py").read_text(encoding="utf-8"):
+    fail("GitOps-ready verifier must require the Auth Web promotion job to succeed.")
+if "case(\"auth-service\", \"web\", source, \"repository_dispatch\")" not in (ROOT / "scripts" / "verify-gitops-ready-dispatch.py").read_text(encoding="utf-8"):
+    fail("GitOps-ready verifier must cover positive Auth Web promotion provenance.")
 # TCE release receiver must reject unknown/missing client-payload keys before
 # publisher provenance lookup, GHCR reads or any production promotion work.
 tce_payload_verifier = ROOT / "scripts" / "verify-tce-dispatch-payload.sh"

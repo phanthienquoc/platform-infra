@@ -70,7 +70,12 @@ def validate(event: dict, promotion_run: dict, promotion_jobs: dict) -> None:
     require(isinstance(source_commit, str) and SHA.fullmatch(source_commit) is not None,
             "source_commit must be a full lowercase 40-character SHA.")
 
-    if app in ("auth-service", "tce-dashboard"):
+    if app == "auth-service" and component == "web":
+        require(isinstance(release, str) and release == source_commit,
+                "Auth Web release tag must equal its full source commit SHA.")
+        require(promotion_run.get("event") == "repository_dispatch",
+                "Auth Web promotion must originate from a repository_dispatch run.")
+    elif app in ("auth-service", "tce-dashboard"):
         require(component == ("auth" if app == "auth-service" else "release"),
                 f"Unsupported component for {app}: {component!r}.")
         match = PROD_RELEASE.fullmatch(release if isinstance(release, str) else "")
@@ -125,6 +130,8 @@ def validate(event: dict, promotion_run: dict, promotion_jobs: dict) -> None:
     elif app == "tce-dashboard":
         require_unique_successful_job(jobs, "Promote TCE web/service digests atomically")
         require_unique_successful_job(jobs, "Coordinate TCE release")
+    elif app == "auth-service" and component == "web":
+        require_unique_successful_job(jobs, "Promote Auth Web immutable image digest")
     else:
         require_unique_successful_job(jobs, "Promote auth-service /", prefix=True)
 
@@ -162,6 +169,8 @@ def self_test() -> None:
                 {"name": "Promote TCE web/service digests atomically", "status": "completed", "conclusion": "success"},
                 {"name": "Coordinate TCE release", "status": "completed", "conclusion": "success"},
             ]
+        elif app == "auth-service" and component == "web":
+            jobs = [{"name": "Promote Auth Web immutable image digest", "status": "completed", "conclusion": "success"}]
         else:
             jobs = [{"name": "Promote auth-service / auth", "status": "completed", "conclusion": "success"}]
         return {"action": "gitops-promoted-ready", "client_payload": payload}, run, {"jobs": jobs}
@@ -169,6 +178,7 @@ def self_test() -> None:
     positive = [
         case("auth-service", "auth", f"prod-v1.2.3-{source}", "workflow_dispatch"),
         case("auth-service", "auth", f"prod-v1.2.3-{source}", "repository_dispatch"),
+        case("auth-service", "web", source, "repository_dispatch"),
         case("tce-dashboard", "release", f"prod-v2.0.1-{source}"),
         case("microfe", "release", f"microfe-{source[:7]}"),
     ]
