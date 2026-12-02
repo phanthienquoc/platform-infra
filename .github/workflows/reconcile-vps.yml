@@ -439,8 +439,9 @@ jobs:
         if: ${{ github.event_name == 'push' && env.RECONCILE_MODE == 'apply' && steps.scope.outputs.target_app == 'all' }}
         run: |
           set -euo pipefail
-          # Use the installed runner's permitted HTTPS probe instead of an unallowlisted
-          # Kubernetes object read; this verifies the live ingress, TLS and backend route.
+          # Keep the Kubernetes inspection within the installed runner allowlist.
+          # The HTTPS request verifies the live ingress, TLS certificate and backend route.
+          sudo /usr/local/sbin/platform-kubectl get ingress mrcute-root -n microfe-platform -o yaml
           status="$(curl --location --proto '=https' --proto-redir '=https' --max-redirs 5 \
             --fail --silent --show-error --connect-timeout 10 --max-time 20 \
             --retry 3 --retry-delay 3 -o /dev/null -w '%{http_code}' https://mrcute.space/)"
