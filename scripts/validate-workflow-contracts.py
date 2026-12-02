@@ -2205,7 +2205,7 @@ auth_web_job = promotion.split("  promote-auth-web:", 1)[1].split("  promote:", 
 for required in (
     "auth-web-image-published",
     "Promote Auth Web immutable image digest",
-    'github.event.client_payload.component == "web"',
+    '($p.component == "web")',
     'github.event.client_payload.web_digest',
     "Verify Auth Web publisher run provenance",
     '[.jobs[] | select(.name == "verify" or .name == "publish")]',
