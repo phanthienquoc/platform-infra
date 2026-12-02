@@ -579,7 +579,21 @@ jobs:
           path = Path("platform/auth-service/kustomization.yaml")
           text = path.read_text()
           name = "ghcr.io/phanthienquoc/auth-service/web"
-          pattern = re.compile(rf"(?m)^(- name: {re.escape(name)}\n(?:[ \t]+[^\n]*\n)*?)([ \t]+(?:digest|newTag): [^\n]+)$")
+          lines = text.splitlines()
+          starts = [i for i, line in enumerate(lines) if line.strip() == f"- name: {name}"]
+          if len(starts) != 1:
+              raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(starts)}")
+          start = starts[0]
+          end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- name:")), len(lines))
+          fields = [i for i in range(start + 1, end) if lines[i].strip().startswith(("digest:", "newTag:"))]
+          if len(fields) != 1:
+              raise SystemExit(f"Expected exactly one Auth Web tag/digest field, got {len(fields)}")
+          digest = os.environ["WEB_DIGEST"]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+              raise SystemExit("Invalid immutable Auth Web digest")
+          indent = lines[fields[0]][:len(lines[fields[0]]) - len(lines[fields[0]].lstrip())]
+          lines[fields[0]] = f"{indent}digest: {digest}"
+          path.write_text("\n".join(lines) + "\n")
           matches = list(pattern.finditer(text))
           if len(matches) != 1:
               raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(matches)}")
