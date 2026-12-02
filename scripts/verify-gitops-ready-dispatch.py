@@ -169,6 +169,8 @@ def self_test() -> None:
                 {"name": "Promote TCE web/service digests atomically", "status": "completed", "conclusion": "success"},
                 {"name": "Coordinate TCE release", "status": "completed", "conclusion": "success"},
             ]
+        elif app == "auth-service" and component == "web":
+            jobs = [{"name": "Promote Auth Web immutable image digest", "status": "completed", "conclusion": "success"}]
         else:
             jobs = [{"name": "Promote auth-service / auth", "status": "completed", "conclusion": "success"}]
         return {"action": "gitops-promoted-ready", "client_payload": payload}, run, {"jobs": jobs}
