@@ -2198,6 +2198,10 @@ for required in (
         fail(f"Auth dispatch payload regression tests are missing: {required}")
 
 
+# Auth Web's GitOps-ready event must enter the existing Auth-service runtime lane.
+reconcile_target = read("reconcile-vps.yml")
+if "github.event.client_payload.component == 'web'" not in reconcile_target:
+    fail("Auth Web GitOps-ready dispatch must be normalized to the Auth-service reconciliation lane.")
 # Auth Web is an independent immutable-image lane. It must preserve the existing
 # Auth API promotion contract while requiring source-run provenance, a digest-only
 # GitOps edit, a verified PR merge and a shared Auth-service reconciliation.
