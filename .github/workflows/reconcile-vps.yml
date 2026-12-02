@@ -142,9 +142,9 @@ jobs:
                   echo "::error::Unable to retrieve Actions jobs for completed promotion run #$PROMOTION_RUN_ID (HTTP ${jobs_http_status:-unknown}; gh exit $jobs_exit)."
                   exit 1
                 fi
-                python3 scripts/verify-gitops-ready-dispatch.py \\
-                  --event "$GITHUB_EVENT_PATH" \\
-                  --promotion-run "$RUNNER_TEMP/gitops-promotion-run.json" \\
+                python3 scripts/verify-gitops-ready-dispatch.py \
+                  --event "$GITHUB_EVENT_PATH" \
+                  --promotion-run "$RUNNER_TEMP/gitops-promotion-run.json" \
                   --promotion-jobs "$RUNNER_TEMP/gitops-promotion-jobs.json"
                 exit 0
               fi
