@@ -568,6 +568,22 @@ jobs:
           GHCR_USERNAME="$GHCR_USERNAME" GHCR_TOKEN="$GHCR_TOKEN" GHCR_EXPECTED_DIGEST="$EXPECTED_DIGEST" GHCR_IMAGE_REFERENCE="$IMAGE:$TAG" bash scripts/validate-ghcr-image-reference.sh
           GHCR_USERNAME="$GHCR_USERNAME" GHCR_TOKEN="$GHCR_TOKEN" GHCR_IMAGE_REFERENCE="$IMAGE@$EXPECTED_DIGEST" bash scripts/validate-ghcr-image-reference.sh
 
+      - name: Install pinned kubectl for Auth Web manifest render
+        env:
+          KUBECTL_VERSION: v1.36.3
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) kubectl_arch=amd64 ;;
+            aarch64|arm64) kubectl_arch=arm64 ;;
+            *) echo "Unsupported runner architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSLo kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl"
+          curl -fsSLo kubectl.sha256 "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256"
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+          kubectl version --client=true
+
       - name: Update Auth Web digest in GitOps
         env:
           WEB_DIGEST: ${{ github.event.client_payload.web_digest }}
@@ -604,7 +620,7 @@ jobs:
           field = fields[0]
           indent = lines[field][:len(lines[field]) - len(lines[field].lstrip())]
           lines[field] = f"{indent}digest: {digest}"
-          path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           kubectl kustomize platform/auth-service > /tmp/auth-rendered.yaml
           grep -Fq "image: ghcr.io/phanthienquoc/auth-service/web@${WEB_DIGEST}" /tmp/auth-rendered.yaml
