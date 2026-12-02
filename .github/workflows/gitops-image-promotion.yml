@@ -621,7 +621,7 @@ jobs:
           field = fields[0]
           indent = lines[field][:len(lines[field]) - len(lines[field].lstrip())]
           lines[field] = f"{indent}digest: {digest}"
-          path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           kubectl kustomize platform/auth-service > /tmp/auth-rendered.yaml
           grep -Fq "image: ghcr.io/phanthienquoc/auth-service/web@${WEB_DIGEST}" /tmp/auth-rendered.yaml
