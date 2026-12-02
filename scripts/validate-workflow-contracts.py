@@ -203,6 +203,14 @@ for invocation in required_bash_invocations:
     if invocation not in reconcile:
         fail(f"reconcile-vps.yml is missing safe bash invocation: {invocation}")
 
+# The event publisher must use the exact port-forward argument order exposed by
+# the root-owned platform-kubectl allowlist; otherwise localhost stays closed.
+publish_event_script = (ROOT / "scripts" / "publish-microfe-deployment-event.sh").read_text(encoding="utf-8")
+if "platform-kubectl port-forward -n microfe-platform svc/microfe-ws ${PORT}:8080" not in publish_event_script:
+    fail("MicroFE deployment event publisher must use the allowlisted port-forward argument order.")
+if "platform-kubectl -n microfe-platform port-forward" in publish_event_script:
+    fail("MicroFE deployment event publisher must not pass namespace flags before the allowlisted subcommand.")
+
 # Deployment jobs must export the health gate's machine-readable state. This
 # keeps intentional zero-replica maintenance distinct from live health success.
 health_gate = (ROOT / "scripts" / "verify-workload-health.sh").read_text(encoding="utf-8")
