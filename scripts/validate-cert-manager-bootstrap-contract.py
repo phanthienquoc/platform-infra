@@ -116,10 +116,13 @@ def validate() -> None:
     require(
         "github.event_name == 'push'" in routing_diagnostics
         and "get ingress mrcute-root" in routing_diagnostics
-        and "get certificate mrcute-root-tls" in routing_diagnostics
-        and "get service mrcute-intro" in routing_diagnostics
-        and "get endpoints mrcute-intro" in routing_diagnostics,
-        "push-triggered root-site diagnostics must be read-only and scoped to its Ingress, Certificate, Service and Endpoints",
+        and "https://mrcute.space/" in routing_diagnostics
+        and "--proto-redir '=https'" in routing_diagnostics
+        and '[[ "$status" == "200" ]]' in routing_diagnostics
+        and "get certificate mrcute-root-tls" not in routing_diagnostics
+        and "get service mrcute-intro" not in routing_diagnostics
+        and "get endpoints mrcute-intro" not in routing_diagnostics,
+        "push-triggered root-site diagnostics must use the allowlisted Ingress read and a verified HTTPS route",
     )
 
     verify_drift_step = reconcile_workflow.split(
