@@ -103,7 +103,7 @@ else
   fi
 
   config_json=""
-  if ! config_json="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 20 --retry 2 --retry-delay 1 \
+  if ! config_json="$(curl --location --proto '=https' --proto-redir '=https' --max-redirs 5 --fail --silent --show-error --connect-timeout 10 --max-time 20 --retry 2 --retry-delay 1 \
     -H "Authorization: Bearer $bearer_token" \
     -H "Accept: application/vnd.oci.image.config.v1+json, application/vnd.docker.container.image.v1+json" \
     "https://ghcr.io/v2/$package/blobs/$config_digest")"; then
