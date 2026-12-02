@@ -152,6 +152,7 @@ jobs:
             else
               api_exit=$?
               last_api_http_status="$(http_status_from_error)"
+              last_api_http_status="${last_api_http_status:-unknown}"
               if [[ "$last_api_http_status" =~ ^[0-9]{3}$ ]]; then
                 echo "GitHub Actions API request for promotion run #$PROMOTION_RUN_ID failed (HTTP $last_api_http_status; gh exit $api_exit); retrying."
               else
