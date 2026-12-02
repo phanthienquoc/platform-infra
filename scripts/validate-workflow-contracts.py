@@ -2197,6 +2197,34 @@ for required in (
     if required not in auth_payload_tests.read_text(encoding="utf-8"):
         fail(f"Auth dispatch payload regression tests are missing: {required}")
 
+
+# Auth Web is an independent immutable-image lane. It must preserve the existing
+# Auth API promotion contract while requiring source-run provenance, a digest-only
+# GitOps edit, a verified PR merge and a shared Auth-service reconciliation.
+auth_web_job = promotion.split("  promote-auth-web:", 1)[1].split("  promote:", 1)[0]
+for required in (
+    "auth-web-image-published",
+    "Promote Auth Web immutable image digest",
+    'github.event.client_payload.component == "web"',
+    'github.event.client_payload.web_digest',
+    "Verify Auth Web publisher run provenance",
+    "verify/publish",
+    "validate-ghcr-image-reference.sh",
+    "platform/auth-service/kustomization.yaml",
+    "git diff --check",
+    "validate-promotion-pr.sh",
+    "gh pr merge",
+    "gitops-promoted-ready",
+    'client_payload[component]=web',
+):
+    if required not in auth_web_job:
+        fail(f"Auth Web immutable promotion contract is missing: {required}")
+if promotion.find("auth-web-image-published") < 0:
+    fail("GitOps image promotion must subscribe to the Auth Web publisher event.")
+if "Promote Auth Web immutable image digest" not in (ROOT / "scripts" / "verify-gitops-ready-dispatch.py").read_text(encoding="utf-8"):
+    fail("GitOps-ready verifier must require the Auth Web promotion job to succeed.")
+if "case(\"auth-service\", \"web\", source, \"repository_dispatch\")" not in (ROOT / "scripts" / "verify-gitops-ready-dispatch.py").read_text(encoding="utf-8"):
+    fail("GitOps-ready verifier must cover positive Auth Web promotion provenance.")
 # TCE release receiver must reject unknown/missing client-payload keys before
 # publisher provenance lookup, GHCR reads or any production promotion work.
 tce_payload_verifier = ROOT / "scripts" / "verify-tce-dispatch-payload.sh"
