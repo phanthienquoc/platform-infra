@@ -2418,6 +2418,14 @@ if "jq -r 'if (.jobs | type) == \"array\" then (.jobs | length) else -1 end' <<<
 if '"$total_jobs" != "$returned_jobs"' not in reconcile:
     fail("reconcile-vps must reject truncated or incomplete Actions job evidence.")
 
+for required in (
+    "printf '%s\\n' \"$run_json\" > \"$RUNNER_TEMP/gitops-promotion-run.json\"",
+    "printf '%s\\n' \"$jobs_json\" > \"$RUNNER_TEMP/gitops-promotion-jobs.json\"",
+):
+    if required not in reconcile:
+        fail("GitOps provenance JSON snapshots must use real newline delimiters.")
+
+
 dispatch_blocks = (
     promotion.split("      - name: Trigger shared VPS reconciliation\n", 1)[1].split("\n\n  promote-tce-digests:", 1)[0],
     promotion.split("      - name: Wait for paired GitOps release\n", 1)[1].split("\n\n\n  promote:", 1)[0],
