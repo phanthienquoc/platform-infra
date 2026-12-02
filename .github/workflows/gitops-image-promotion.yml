@@ -575,33 +575,36 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import os
+          import re
+
           path = Path("platform/auth-service/kustomization.yaml")
-          text = path.read_text()
+          lines = path.read_text(encoding="utf-8").splitlines()
           name = "ghcr.io/phanthienquoc/auth-service/web"
-          lines = text.splitlines()
           starts = [i for i, line in enumerate(lines) if line.strip() == f"- name: {name}"]
           if len(starts) != 1:
               raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(starts)}")
+
           start = starts[0]
-          end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- name:")), len(lines))
-          fields = [i for i in range(start + 1, end) if lines[i].strip().startswith(("digest:", "newTag:"))]
+          end = next(
+              (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- name:")),
+              len(lines),
+          )
+          fields = [
+              i for i in range(start + 1, end)
+              if lines[i].strip().startswith(("digest:", "newTag:"))
+          ]
           if len(fields) != 1:
               raise SystemExit(f"Expected exactly one Auth Web tag/digest field, got {len(fields)}")
+
           digest = os.environ["WEB_DIGEST"]
           if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
               raise SystemExit("Invalid immutable Auth Web digest")
-          indent = lines[fields[0]][:len(lines[fields[0]]) - len(lines[fields[0]].lstrip())]
-          lines[fields[0]] = f"{indent}digest: {digest}"
-          path.write_text("\n".join(lines) + "\n")
-          matches = list(pattern.finditer(text))
-          if len(matches) != 1:
-              raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(matches)}")
-          digest = os.environ["WEB_DIGEST"]
-          if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
-              raise SystemExit("Invalid immutable Auth Web digest")
-          text = pattern.sub(lambda m: m.group(1) + "  digest: " + digest, text, count=1)
-          path.write_text(text)
+
+          field = fields[0]
+          indent = lines[field][:len(lines[field]) - len(lines[field].lstrip())]
+          lines[field] = f"{indent}digest: {digest}"
+          path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
           PY
           kubectl kustomize platform/auth-service > /tmp/auth-rendered.yaml
           grep -Fq "image: ghcr.io/phanthienquoc/auth-service/web@${WEB_DIGEST}" /tmp/auth-rendered.yaml
