@@ -15,8 +15,10 @@ args=("$@")
 url="${args[${#args[@]}-1]}"
 scope=""
 auth_header=""
+location_flag=""
 for ((i=0; i<${#args[@]}; i++)); do
   case "${args[$i]}" in
+    --location|-L) location_flag="yes" ;;
     --data-urlencode)
       i=$((i+1))
       case "${args[$i]}" in
@@ -70,6 +72,7 @@ if [[ "$url" == https://ghcr.io/v2/*/manifests/* ]]; then
 fi
 
 if [[ "$url" == https://ghcr.io/v2/*/blobs/* ]]; then
+  [[ "$location_flag" == "yes" ]] || { echo "blob requests must follow HTTPS redirects" >&2; exit 22; }
   printf '%s\n' "$url" >> "$GHCR_TEST_BLOB_LOG"
   if [[ "$auth_header" != "Authorization: Bearer test-only-scoped-token" ]]; then
     echo "missing or invalid scoped bearer token for config blob" >&2
