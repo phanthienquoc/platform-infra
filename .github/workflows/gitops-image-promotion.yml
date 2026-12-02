@@ -33,6 +33,7 @@ on:
     types:
       - tce-release-requested
       - auth-image-published
+      - auth-web-image-published
       - microfe-images-published
 
 permissions:
