@@ -579,7 +579,7 @@ jobs:
           path = Path("platform/auth-service/kustomization.yaml")
           text = path.read_text()
           name = "ghcr.io/phanthienquoc/auth-service/web"
-          pattern = re.compile(rf"(?m)^(- name: {re.escape(name)}\\n(?:[ \\t]+[^\\n]*\\n)*?)([ \\t]+(?:digest|newTag): [^\\n]+)$")
+          pattern = re.compile(rf"(?m)^(- name: {re.escape(name)}\n(?:[ \t]+[^\n]*\n)*?)([ \t]+(?:digest|newTag): [^\n]+)$")
           matches = list(pattern.finditer(text))
           if len(matches) != 1:
               raise SystemExit(f"Expected exactly one Auth Web image entry, got {len(matches)}")
@@ -648,7 +648,7 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin master
           remote_manifest="$(git show origin/master:platform/auth-service/kustomization.yaml)"
-          remote_digest="$(awk '/name: ghcr.io\\/phanthienquoc\\/auth-service\\/web/{found=1;next} found && /digest:/{print $2;exit}' <<< "$remote_manifest")"
+          remote_digest="$(awk '/name: ghcr.io\/phanthienquoc\/auth-service\/web/{found=1;next} found && /digest:/{print $2;exit}' <<< "$remote_manifest")"
           test "$remote_digest" = "$EXPECTED_DIGEST"
           gh api --method POST -H "Accept: application/vnd.github+json" \
             "/repos/$GITHUB_REPOSITORY/dispatches" \
