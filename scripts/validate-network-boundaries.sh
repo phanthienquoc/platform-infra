@@ -35,6 +35,7 @@ tce.mrcute.space
 auth.mrcute.space
 app.mrcute.space
 ws.mrcute.space
+ota.mrcute.space
 '
 for host in "${hosts[@]}"; do
   grep -qx "$host" <<< "$allowed" || { echo "Unexpected externally routable host: $host"; exit 1; }
