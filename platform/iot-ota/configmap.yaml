@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: esp32-ota-config
+  namespace: iot-prod
+data:
+  OTA_PUBLIC_BASE_URL: "https://ota.mrcute.space"
+  OTA_FIRMWARE_DIR: "/var/lib/ota"
