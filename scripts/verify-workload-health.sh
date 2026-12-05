@@ -6,7 +6,7 @@ TARGET_APP="${TARGET_APP:-all}"
 
 case "$TARGET_APP" in
   all)
-    namespaces=(tce-prod microfe-platform)
+    namespaces=(tce-prod microfe-platform iot-prod)
     ;;
   tce-dashboard)
     namespaces=(tce-prod)

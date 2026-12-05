@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: esp32-ota-public
+  namespace: iot-prod
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - ota.mrcute.space
+      secretName: esp32-ota-tls
+  rules:
+    - host: ota.mrcute.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: esp32-ota-api
+                port:
+                  number: 80
