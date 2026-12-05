@@ -27,6 +27,9 @@ resolve_scope() {
       ops/*.md|platform/microfe/*.md)
         # Operations and MicroFE Markdown documentation is not a workload change.
         ;;
+      platform/iot-ota/*)
+        cluster_wide=1
+        ;;
       platform/microfe/*|apps/microfe/*)
         scopes[microfe]=1
         ;;
@@ -139,6 +142,7 @@ self_test() {
   assert_scope tce-dashboard apps/tce-dashboard/overlays/prod/kustomization.yaml apps/tce-vps-control-mcp/package.json
   assert_failure .github/workflows/validate-manifests.yml scripts/validate-workflow-contracts.py docs/cross-repo-deployment-tracker.md debug/vps-latest.md
   assert_scope all environments/prod/kustomization.yaml
+  assert_scope all platform/iot-ota/deployment.yaml
   assert_scope all apps/mrcute-intro/kustomization.yaml apps/mrcute-intro/configmaps.yaml apps/mrcute-intro/deployment.yaml apps/mrcute-intro/service.yaml apps/mrcute-intro/ingress.yaml
   assert_scope all apps/retired-workload-a/base/kustomization.yaml
   assert_scope all apps/retired-workload-b/base/kustomization.yaml
