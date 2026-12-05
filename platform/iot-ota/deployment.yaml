@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/phanthienquoc/esp32-ota-api:5482acd780e158461c37c52ade68b90581bb5393
+          image: ghcr.io/phanthienquoc/esp32-ota-api:ce779e84a197810db959067efa6a8bfc751a4832
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
