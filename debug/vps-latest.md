@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-08T02:58:58+00:00
+Generated: 2026-12-08T05:22:38+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.7Gi       663Mi        86Mi        19Gi        19Gi
+Mem:            23Gi       3.8Gi       602Mi        87Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   29G   17G  64% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   29G   17G  64% /
 disk_pressure: normal (64%)
- 02:58:58 up 220 days, 12:49,  1 user,  load average: 0.28, 0.18, 0.17
+ 05:22:38 up 220 days, 15:13,  1 user,  load average: 0.42, 0.20, 0.14
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -40,19 +40,19 @@ disk_pressure: normal (64%)
 2.5G	/var/log/journal
 2.6G	/var/log
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-2124419 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
+2231141 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 2 months 15 days ago
    Main PID: 1309484 (runsvc.sh)
-      Tasks: 47 (limit: 28686)
+      Tasks: 48 (limit: 28686)
      Memory: 1.3G
-        CPU: 16h 48min 35.758s
+        CPU: 16h 49min 12.968s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
              ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─2124419 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
+             ├─2231141 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -127,7 +127,7 @@ Active platform namespaces:
 NAME               STATUS   AGE
 cert-manager       Active   104d
 default            Active   108d
-k3s-debug          Active   60d
+k3s-debug          Active   61d
 kube-node-lease    Active   108d
 kube-public        Active   108d
 kube-system        Active   108d
@@ -153,16 +153,16 @@ cert-manager-cainjector-b644b66f7-l8jdq   1/1     Running   1 (104d ago)   104d 
 cert-manager-webhook-76d97df888-wwq49     1/1     Running   0              104d   10.42.0.99    tce-k3s-01   <none>           <none>
 -- namespace microfe-platform --
 NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE         NOMINATED NODE   READINESS GATES
-microfe-auth-58b5754976-27xlm       1/1     Running   0          5d15h   10.42.0.229   tce-k3s-01   <none>           <none>
-microfe-auth-web-654b6c97b6-hhf8d   1/1     Running   0          5d15h   10.42.0.228   tce-k3s-01   <none>           <none>
+microfe-auth-58b5754976-27xlm       1/1     Running   0          5d17h   10.42.0.229   tce-k3s-01   <none>           <none>
+microfe-auth-web-654b6c97b6-hhf8d   1/1     Running   0          5d17h   10.42.0.228   tce-k3s-01   <none>           <none>
 microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          37d     10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28         1/1     Running   0          37d     10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj       1/1     Running   0          11d     10.42.0.213   tce-k3s-01   <none>           <none>
 nats-7bc8d9f768-q682m               1/1     Running   0          59d     10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 NAME                           READY   STATUS    RESTARTS   AGE     IP            NODE         NOMINATED NODE   READINESS GATES
-tce-frontend-b4857c465-kmxjg   1/1     Running   0          5d15h   10.42.0.230   tce-k3s-01   <none>           <none>
-tce-service-6788858f8f-qsf7k   1/1     Running   0          5d15h   10.42.0.231   tce-k3s-01   <none>           <none>
+tce-frontend-b4857c465-kmxjg   1/1     Running   0          5d17h   10.42.0.230   tce-k3s-01   <none>           <none>
+tce-service-6788858f8f-qsf7k   1/1     Running   0          5d17h   10.42.0.231   tce-k3s-01   <none>           <none>
 -- namespace k3s-debug --
 
 ### Pod imageID evidence
@@ -199,7 +199,7 @@ cert-manager-webhook      1/1     1            1           104d
 NAME               READY   UP-TO-DATE   AVAILABLE   AGE
 keycloak           0/0     0            0           52d
 microfe-auth       1/1     1            1           63d
-microfe-auth-web   1/1     1            1           6d1h
+microfe-auth-web   1/1     1            1           6d3h
 microfe-shell      1/1     1            1           63d
 microfe-ws         1/1     1            1           63d
 mrcute-intro       1/1     1            1           11d
@@ -220,7 +220,7 @@ pvc-9aed95ca-8365-46a4-a06a-d8f26d600456   1Gi        RWO            Delete     
 
 ### TCE service diagnostics (last 2h; redacted)
 NAME                           READY   STATUS    RESTARTS   AGE     IP            NODE         NOMINATED NODE   READINESS GATES
-tce-service-6788858f8f-qsf7k   1/1     Running   0          5d15h   10.42.0.231   tce-k3s-01   <none>           <none>
+tce-service-6788858f8f-qsf7k   1/1     Running   0          5d17h   10.42.0.231   tce-k3s-01   <none>           <none>
 
 ### CRI image inventory
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
@@ -277,15 +277,15 @@ microfe-platform   nats               nats:2.12-alpine
 NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
 keycloak           ClusterIP   10.43.142.95   <none>        80/TCP,9000/TCP     52d
 microfe-auth       ClusterIP   10.43.83.168   <none>        80/TCP              63d
-microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            6d1h
+microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            6d3h
 microfe-shell      ClusterIP   10.43.6.23     <none>        80/TCP              63d
 microfe-ws         ClusterIP   10.43.86.34    <none>        8080/TCP            63d
 mrcute-intro       ClusterIP   10.43.38.34    <none>        80/TCP              11d
 nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   59d
 NAME                               CLASS     HOSTS                                                ADDRESS      PORTS     AGE
 keycloak-public                    traefik   sso.mrcute.space                                     10.0.0.120   80, 443   52d
-keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   40d
-microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   62d
+keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   41d
+microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   63d
 mrcute-root                        traefik   mrcute.space                                         10.0.0.120   80, 443   11d
 -- namespace tce-prod --
 tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19
@@ -309,5 +309,5 @@ keycloak   0/0     0            0           52d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.127147s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.047556s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.134947s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046484s remote_ip=132.226.175.206
