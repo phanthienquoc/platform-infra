@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-17T05:38:08+00:00
+Generated: 2026-12-17T07:46:57+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.6Gi       578Mi        86Mi        19Gi        19Gi
+Mem:            23Gi       3.6Gi       721Mi        86Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   29G   16G  65% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   29G   16G  65% /
 disk_pressure: normal (65%)
- 05:38:08 up 229 days, 15:28,  1 user,  load average: 0.37, 0.30, 0.30
+ 07:46:57 up 229 days, 17:37,  1 user,  load average: 0.25, 0.24, 0.20
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -33,26 +33,26 @@ disk_pressure: normal (65%)
 12K	/var/log/pods
 80K	/var/log/containers
 80K	/var/log/unified-monitoring-agent
-236K	/var/log/apt
+240K	/var/log/apt
 21M	/var/log/oracle-cloud-agent
 236M	/var/lib/rancher/k3s
 236M	/var/lib/rancher/k3s/data
 2.9G	/var/log/journal
 3.0G	/var/log
+111925 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-4193865 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 2 months 24 days ago
    Main PID: 1309484 (runsvc.sh)
-      Tasks: 46 (limit: 28686)
+      Tasks: 48 (limit: 28686)
      Memory: 1.1G
-        CPU: 17h 24min 24.877s
+        CPU: 17h 25min 22.106s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
-             ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
-             ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
-             ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─4193865 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─ 111925 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─ 112230 /usr/bin/bash -e /opt/actions-runner/_work/_temp/98dbe722-ebe9-4ecb-9d30-855ca200e6c0.sh
+             ├─ 112232 bash scripts/inspect-vps.sh debug/vps-latest.md
+             ├─ 112253 systemctl status actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service --no-pager --full
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -90,22 +90,15 @@ libldap-2.5-0/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 arm64 [upgradable from:
 libldap-common/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 all [upgradable from: 2.5.19+dfsg-0ubuntu0.22.04.1]
 libnetplan0/jammy-updates 0.107.1-3ubuntu0.22.04.5 arm64 [upgradable from: 0.106.1-7ubuntu0.22.04.4]
 libnftables1/jammy-updates 1.0.2-1ubuntu3.1 arm64 [upgradable from: 1.0.2-1ubuntu3]
-libperl5.34/jammy-security 5.34.0-3ubuntu1.12 arm64 [upgradable from: 5.34.0-3ubuntu1.11]
 libxmlb2/jammy-updates 0.3.24-1~ubuntu0.22.04.1 arm64 [upgradable from: 0.3.6-2build1]
 lshw/jammy-updates 02.19.git.2021.06.19.996aaad9c7-2ubuntu0.22.04.1 arm64 [upgradable from: 02.19.git.2021.06.19.996aaad9c7-2build1]
 nano/jammy-updates 6.2-1ubuntu0.3 arm64 [upgradable from: 6.2-1ubuntu0.2]
 netplan.io/jammy-updates 0.107.1-3ubuntu0.22.04.5 arm64 [upgradable from: 0.106.1-7ubuntu0.22.04.4]
 nftables/jammy-updates 1.0.2-1ubuntu3.1 arm64 [upgradable from: 1.0.2-1ubuntu3]
 open-vm-tools/jammy-updates 2:12.3.5-3~ubuntu0.22.04.4 arm64 [upgradable from: 2:12.3.5-3~ubuntu0.22.04.3]
-perl-base/jammy-security 5.34.0-3ubuntu1.12 arm64 [upgradable from: 5.34.0-3ubuntu1.11]
-perl-modules-5.34/jammy-security 5.34.0-3ubuntu1.12 all [upgradable from: 5.34.0-3ubuntu1.11]
-perl/jammy-security 5.34.0-3ubuntu1.12 arm64 [upgradable from: 5.34.0-3ubuntu1.11]
 python3-attr/jammy-updates 21.2.0-1ubuntu1 all [upgradable from: 21.2.0-1]
 python3-distro-info/jammy-updates 1.1ubuntu0.3 all [upgradable from: 1.1ubuntu0.2]
 python3-distupgrade/jammy-updates 1:22.04.21 all [upgradable from: 1:22.04.20]
-python3-pkg-resources/jammy-security 59.6.0-1.2ubuntu0.22.04.4 all [upgradable from: 59.6.0-1.2ubuntu0.22.04.3]
-python3-setuptools/jammy-security 59.6.0-1.2ubuntu0.22.04.4 all [upgradable from: 59.6.0-1.2ubuntu0.22.04.3]
-rsync/jammy-security 3.2.8-0ubuntu0.22.04.2 arm64 [upgradable from: 3.2.8-0ubuntu0.22.04.1]
 snapd/jammy-updates 2.78+ubuntu22.04 arm64 [upgradable from: 2.76.3+ubuntu22.04.1]
 tmux/jammy-updates 3.2a-4ubuntu0.4 arm64 [upgradable from: 3.2a-4ubuntu0.2]
 ubuntu-advantage-tools/jammy-updates 38ubuntu0~22.04 all [upgradable from: 37.2ubuntu~22.04.1]
@@ -115,13 +108,7 @@ ubuntu-pro-client/jammy-updates 38ubuntu0~22.04 arm64 [upgradable from: 37.2ubun
 ubuntu-release-upgrader-core/jammy-updates 1:22.04.21 all [upgradable from: 1:22.04.20]
 ubuntu-server/jammy-updates 1.481.5 arm64 [upgradable from: 1.481.4]
 ubuntu-standard/jammy-updates 1.481.5 arm64 [upgradable from: 1.481.4]
-vim-common/jammy-security 2:8.2.3995-1ubuntu2.37 all [upgradable from: 2:8.2.3995-1ubuntu2.36]
-vim-runtime/jammy-security 2:8.2.3995-1ubuntu2.37 all [upgradable from: 2:8.2.3995-1ubuntu2.36]
-vim-tiny/jammy-security 2:8.2.3995-1ubuntu2.37 arm64 [upgradable from: 2:8.2.3995-1ubuntu2.36]
-vim/jammy-security 2:8.2.3995-1ubuntu2.37 arm64 [upgradable from: 2:8.2.3995-1ubuntu2.36]
-wget/jammy-security 1.21.2-2ubuntu1.6 arm64 [upgradable from: 1.21.2-2ubuntu1.5]
 xfsprogs/jammy-updates 5.13.0-1ubuntu2.2 arm64 [upgradable from: 5.13.0-1ubuntu2.1]
-xxd/jammy-security 2:8.2.3995-1ubuntu2.37 arm64 [upgradable from: 2:8.2.3995-1ubuntu2.36]
 restart_required: yes
 
 ## K3s
@@ -164,7 +151,7 @@ microfe-auth-web-654b6c97b6-hhf8d   1/1     Running   0          14d   10.42.0.2
 microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          46d   10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28         1/1     Running   0          46d   10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj       1/1     Running   0          20d   10.42.0.213   tce-k3s-01   <none>           <none>
-nats-7bc8d9f768-q682m               1/1     Running   0          68d   10.42.0.178   tce-k3s-01   <none>           <none>
+nats-7bc8d9f768-q682m               1/1     Running   0          69d   10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
 tce-frontend-b4857c465-kmxjg   1/1     Running   0          14d   10.42.0.230   tce-k3s-01   <none>           <none>
@@ -209,7 +196,7 @@ microfe-auth-web   1/1     1            1           15d
 microfe-shell      1/1     1            1           72d
 microfe-ws         1/1     1            1           72d
 mrcute-intro       1/1     1            1           20d
-nats               1/1     1            1           68d
+nats               1/1     1            1           69d
 NAME           READY   UP-TO-DATE   AVAILABLE   AGE
 tce-frontend   1/1     1            1           113d
 tce-service    1/1     1            1           113d
@@ -232,8 +219,8 @@ tce-service-6788858f8f-qsf7k   1/1     Running   0          14d   10.42.0.231   
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
 ghcr.io/phanthienquoc/auth-service/auth:prod-v1.0.0-ceb2688	ghcr.io/phanthienquoc/auth-service/auth@sha256:15bd51d68155a3b0cbc732e3baa148fc123aafb11b4290e6f66aa252969cdfc7	sha256:b247ff3f816a52c88fed8ef366c5c5996a6cdaccb89ee223701328c88d4c1b8d	false	71649563
 	ghcr.io/phanthienquoc/auth-service/web@sha256:a1982b6dd4db540bba034f25c74f563d76b475b2a5ab2df62b51865504714ffe	sha256:058a894ec77ea413a26593365ff414afcc4f4a498875d83fbff2ffca9e17af8f	false	74875986
-	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
 	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
+	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
 ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:cc684cda58ef8273607082fb8022155f71ac963dc3ab026ffb95edb573f45dc6	sha256:fcae061bdc483728f61840f8003403af0b2d4f23ba8f9ba81f32108b5cb03750	false	445296540
 ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19	sha256:f6cd9a911bf58e238ecaa0a51c2c33769bde923504f32b814c2efc20e6112544	false	76148525
 quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	sha256:187d7de7d1d04dd40dbc62236b0e75eea4a0ae336b0de824c6e27e28fb102381	false	11030656
@@ -287,7 +274,7 @@ microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            
 microfe-shell      ClusterIP   10.43.6.23     <none>        80/TCP              72d
 microfe-ws         ClusterIP   10.43.86.34    <none>        8080/TCP            72d
 mrcute-intro       ClusterIP   10.43.38.34    <none>        80/TCP              20d
-nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   68d
+nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   69d
 NAME                               CLASS     HOSTS                                                ADDRESS      PORTS     AGE
 keycloak-public                    traefik   sso.mrcute.space                                     10.0.0.120   80, 443   61d
 keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   50d
@@ -315,5 +302,5 @@ keycloak   0/0     0            0           61d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.131596s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.047427s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.144439s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046721s remote_ip=132.226.175.206
