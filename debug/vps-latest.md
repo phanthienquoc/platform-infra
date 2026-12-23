@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-23T01:13:57+00:00
+Generated: 2026-12-23T07:46:13+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.7Gi       561Mi        86Mi        19Gi        19Gi
+Mem:            23Gi       3.6Gi       732Mi        87Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   30G   16G  65% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   30G   16G  65% /
 disk_pressure: normal (65%)
- 01:13:57 up 235 days, 11:04,  1 user,  load average: 0.16, 0.14, 0.11
+ 07:46:13 up 235 days, 17:36,  1 user,  load average: 0.33, 0.25, 0.26
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -33,26 +33,26 @@ disk_pressure: normal (65%)
 12K	/var/log/pods
 80K	/var/log/containers
 80K	/var/log/unified-monitoring-agent
-248K	/var/log/apt
-25M	/var/log/oracle-cloud-agent
+252K	/var/log/apt
+20M	/var/log/oracle-cloud-agent
 236M	/var/lib/rancher/k3s
 236M	/var/lib/rancher/k3s/data
-3.2G	/var/log/journal
-3.3G	/var/log
+3.1G	/var/log/journal
+3.2G	/var/log
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-2875041 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+3204086 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 3 months 0 days ago
    Main PID: 1309484 (runsvc.sh)
       Tasks: 47 (limit: 28686)
      Memory: 1.1G
-        CPU: 18h 11min 58.124s
+        CPU: 18h 13min 29.522s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
              ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─2875041 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─3204086 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -82,14 +82,11 @@ landscape-common/jammy-updates 26.02.2-0ubuntu1~22.04.1 arm64 [upgradable from: 
 libapparmor1/jammy-updates 3.0.4-2ubuntu2.5 arm64 [upgradable from: 3.0.4-2ubuntu2.4]
 libaudit-common/jammy-updates 1:3.0.7-1ubuntu0.1 all [upgradable from: 1:3.0.7-1build1]
 libaudit1/jammy-updates 1:3.0.7-1ubuntu0.1 arm64 [upgradable from: 1:3.0.7-1build1]
+liberror-perl/jammy-updates,jammy-security 0.17029-1ubuntu0.22.04.1 all [upgradable from: 0.17029-1]
 libglib2.0-0/jammy-updates 2.72.4-0ubuntu2.11 arm64 [upgradable from: 2.72.4-0ubuntu2.10]
 libglib2.0-bin/jammy-updates 2.72.4-0ubuntu2.11 arm64 [upgradable from: 2.72.4-0ubuntu2.10]
 libglib2.0-data/jammy-updates 2.72.4-0ubuntu2.11 all [upgradable from: 2.72.4-0ubuntu2.10]
-libgssapi-krb5-2/jammy-updates,jammy-security 1.19.2-2ubuntu0.13 arm64 [upgradable from: 1.19.2-2ubuntu0.12]
 libjcat1/jammy-updates 0.2.3-1~ubuntu0.22.04.1 arm64 [upgradable from: 0.1.9-1]
-libk5crypto3/jammy-updates,jammy-security 1.19.2-2ubuntu0.13 arm64 [upgradable from: 1.19.2-2ubuntu0.12]
-libkrb5-3/jammy-updates,jammy-security 1.19.2-2ubuntu0.13 arm64 [upgradable from: 1.19.2-2ubuntu0.12]
-libkrb5support0/jammy-updates,jammy-security 1.19.2-2ubuntu0.13 arm64 [upgradable from: 1.19.2-2ubuntu0.12]
 libldap-2.5-0/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 arm64 [upgradable from: 2.5.19+dfsg-0ubuntu0.22.04.1]
 libldap-common/jammy-updates 2.5.20+dfsg-0ubuntu0.22.04.1 all [upgradable from: 2.5.19+dfsg-0ubuntu0.22.04.1]
 libnetplan0/jammy-updates 0.107.1-3ubuntu0.22.04.5 arm64 [upgradable from: 0.106.1-7ubuntu0.22.04.4]
@@ -128,11 +125,11 @@ Active platform namespaces:
 NAME               STATUS   AGE
 cert-manager       Active   119d
 default            Active   123d
-k3s-debug          Active   75d
+k3s-debug          Active   76d
 kube-node-lease    Active   123d
 kube-public        Active   123d
 kube-system        Active   123d
-microfe-platform   Active   77d
+microfe-platform   Active   78d
 tce-prod           Active   123d
 Pods in active platform namespaces:
 -- namespace default --
@@ -156,10 +153,10 @@ cert-manager-webhook-76d97df888-wwq49     1/1     Running   0              119d 
 NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
 microfe-auth-58b5754976-27xlm       1/1     Running   0          20d   10.42.0.229   tce-k3s-01   <none>           <none>
 microfe-auth-web-654b6c97b6-hhf8d   1/1     Running   0          20d   10.42.0.228   tce-k3s-01   <none>           <none>
-microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          51d   10.42.0.153   tce-k3s-01   <none>           <none>
-microfe-ws-5bc979dd77-txd28         1/1     Running   0          51d   10.42.0.152   tce-k3s-01   <none>           <none>
+microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          52d   10.42.0.153   tce-k3s-01   <none>           <none>
+microfe-ws-5bc979dd77-txd28         1/1     Running   0          52d   10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj       1/1     Running   0          26d   10.42.0.213   tce-k3s-01   <none>           <none>
-nats-7bc8d9f768-q682m               1/1     Running   0          74d   10.42.0.178   tce-k3s-01   <none>           <none>
+nats-7bc8d9f768-q682m               1/1     Running   0          75d   10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
 tce-frontend-b4857c465-kmxjg   1/1     Running   0          20d   10.42.0.230   tce-k3s-01   <none>           <none>
@@ -199,12 +196,12 @@ cert-manager-cainjector   1/1     1            1           119d
 cert-manager-webhook      1/1     1            1           119d
 NAME               READY   UP-TO-DATE   AVAILABLE   AGE
 keycloak           0/0     0            0           67d
-microfe-auth       1/1     1            1           77d
-microfe-auth-web   1/1     1            1           20d
-microfe-shell      1/1     1            1           77d
-microfe-ws         1/1     1            1           77d
+microfe-auth       1/1     1            1           78d
+microfe-auth-web   1/1     1            1           21d
+microfe-shell      1/1     1            1           78d
+microfe-ws         1/1     1            1           78d
 mrcute-intro       1/1     1            1           26d
-nats               1/1     1            1           74d
+nats               1/1     1            1           75d
 NAME           READY   UP-TO-DATE   AVAILABLE   AGE
 tce-frontend   1/1     1            1           119d
 tce-service    1/1     1            1           119d
@@ -277,16 +274,16 @@ microfe-platform   mrcute-intro       nginxinc/nginx-unprivileged:1.27-alpine
 microfe-platform   nats               nats:2.12-alpine
 NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
 keycloak           ClusterIP   10.43.142.95   <none>        80/TCP,9000/TCP     67d
-microfe-auth       ClusterIP   10.43.83.168   <none>        80/TCP              77d
-microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            20d
-microfe-shell      ClusterIP   10.43.6.23     <none>        80/TCP              77d
-microfe-ws         ClusterIP   10.43.86.34    <none>        8080/TCP            77d
+microfe-auth       ClusterIP   10.43.83.168   <none>        80/TCP              78d
+microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            21d
+microfe-shell      ClusterIP   10.43.6.23     <none>        80/TCP              78d
+microfe-ws         ClusterIP   10.43.86.34    <none>        8080/TCP            78d
 mrcute-intro       ClusterIP   10.43.38.34    <none>        80/TCP              26d
-nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   74d
+nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   75d
 NAME                               CLASS     HOSTS                                                ADDRESS      PORTS     AGE
 keycloak-public                    traefik   sso.mrcute.space                                     10.0.0.120   80, 443   67d
-keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   55d
-microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   77d
+keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   56d
+microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   78d
 mrcute-root                        traefik   mrcute.space                                         10.0.0.120   80, 443   26d
 -- namespace tce-prod --
 tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19
@@ -310,5 +307,5 @@ keycloak   0/0     0            0           67d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.083321s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046985s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.131773s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046840s remote_ip=132.226.175.206
