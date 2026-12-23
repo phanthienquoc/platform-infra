@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-23T15:41:38+00:00
+Generated: 2026-12-23T20:57:15+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.8Gi       592Mi        86Mi        19Gi        19Gi
+Mem:            23Gi       3.7Gi       477Mi        87Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   30G   16G  65% /
+/dev/sda1        45G   34G   12G  75% /
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   30G   16G  65% /
-disk_pressure: normal (65%)
- 15:41:38 up 236 days,  1:32,  2 users,  load average: 0.18, 0.23, 0.24
+/dev/sda1        45G   34G   12G  75% /
+disk_pressure: normal (75%)
+ 20:57:15 up 236 days,  6:47,  1 user,  load average: 0.31, 0.16, 0.11
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -40,19 +40,19 @@ disk_pressure: normal (65%)
 3.1G	/var/log/journal
 3.2G	/var/log
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-3598550 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+3835151 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 3 months 0 days ago
    Main PID: 1309484 (runsvc.sh)
       Tasks: 47 (limit: 28686)
-     Memory: 1.1G
-        CPU: 18h 15min 10.363s
+     Memory: 805.5M
+        CPU: 18h 16min 44.152s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1309484 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1309492 ./externals/node20/bin/node ./bin/RunnerService.js
              ├─1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─3598550 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─3835151 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -61,10 +61,10 @@ runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
 Docker version 29.1.3, build f52814d
 Server=29.1.3 RootDir=/var/lib/docker
 TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
-Images          21        12        9.208GB   5.786GB (62%)
-Containers      13        12        2.056MB   4.096kB (0%)
+Images          22        12        14.12GB   8.084GB (57%)
+Containers      13        12        2.077MB   4.096kB (0%)
 Local Volumes   5         3         66.23MB   66.18MB (99%)
-Build Cache     31        0         519.4MB   154.4MB
+Build Cache     45        0         3.31GB    154.5MB
 
 ## Updates
 Listing...
@@ -224,8 +224,8 @@ tce-service-6788858f8f-qsf7k   1/1     Running   0          21d   10.42.0.231   
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
 ghcr.io/phanthienquoc/auth-service/auth:prod-v1.0.0-ceb2688	ghcr.io/phanthienquoc/auth-service/auth@sha256:15bd51d68155a3b0cbc732e3baa148fc123aafb11b4290e6f66aa252969cdfc7	sha256:b247ff3f816a52c88fed8ef366c5c5996a6cdaccb89ee223701328c88d4c1b8d	false	71649563
 	ghcr.io/phanthienquoc/auth-service/web@sha256:a1982b6dd4db540bba034f25c74f563d76b475b2a5ab2df62b51865504714ffe	sha256:058a894ec77ea413a26593365ff414afcc4f4a498875d83fbff2ffca9e17af8f	false	74875986
-	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
 	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
+	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
 ghcr.io/phanthienquoc/tce-dashboard/service:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:cc684cda58ef8273607082fb8022155f71ac963dc3ab026ffb95edb573f45dc6	sha256:fcae061bdc483728f61840f8003403af0b2d4f23ba8f9ba81f32108b5cb03750	false	445296540
 ghcr.io/phanthienquoc/tce-dashboard/web:prod-v0.1.0-480ac91887c0e8c7660532c4522a3545c47cb004	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:d978f59d49759d62a19417fc12c102052dd3fb968243d9b275ce6afdba8aba19	sha256:f6cd9a911bf58e238ecaa0a51c2c33769bde923504f32b814c2efc20e6112544	false	76148525
 quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	sha256:187d7de7d1d04dd40dbc62236b0e75eea4a0ae336b0de824c6e27e28fb102381	false	11030656
@@ -307,5 +307,5 @@ keycloak   0/0     0            0           68d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.132528s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.049887s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.129028s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046696s remote_ip=132.226.175.206
