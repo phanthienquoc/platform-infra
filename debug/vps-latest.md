@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-24T15:19:17+00:00
+Generated: 2026-12-24T16:20:38+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.7Gi       523Mi        87Mi        19Gi        19Gi
+Mem:            23Gi       3.7Gi       495Mi        87Mi        19Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   34G   12G  75% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   34G   12G  75% /
 disk_pressure: normal (75%)
- 15:19:17 up 237 days,  1:09,  1 user,  load average: 0.05, 0.13, 0.15
+ 16:20:38 up 237 days,  2:11,  1 user,  load average: 0.03, 0.13, 0.12
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -39,20 +39,20 @@ disk_pressure: normal (75%)
 236M	/var/lib/rancher/k3s/data
 3.1G	/var/log/journal
 3.2G	/var/log
-464702 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
+511629 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
 1309509 /opt/actions-runner/bin/Runner.Listener run --startuptype service
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
      Active: active (running) since Tue 2026-09-22 14:59:15 UTC; 3 months 1 day ago
    Main PID: 1309484 (runsvc.sh)
-      Tasks: 46 (limit: 28686)
-     Memory: 789.8M
-        CPU: 18h 22min 37.481s
+      Tasks: 47 (limit: 28686)
+     Memory: 792.0M
+        CPU: 18h 23min 14.806s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
-             ├─ 464702 /opt/actions-runner/bin/Runner.Worker spawnclient 157 161
-             ├─ 465023 /usr/bin/bash -e /opt/actions-runner/_work/_temp/a0563f09-69f4-4772-b0ba-8af703f489d6.sh
-             ├─ 465025 bash scripts/inspect-vps.sh debug/vps-latest.md
-             ├─ 465046 systemctl status actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service --no-pager --full
+             ├─ 511629 /opt/actions-runner/bin/Runner.Worker spawnclient 154 159
+             ├─ 511939 /usr/bin/bash -e /opt/actions-runner/_work/_temp/05d7ad28-f668-4923-ae8a-f74a1cc5075a.sh
+             ├─ 511941 bash scripts/inspect-vps.sh debug/vps-latest.md
+             ├─ 511962 systemctl status actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service --no-pager --full
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v16-readonly-certificates
@@ -309,5 +309,5 @@ keycloak   0/0     0            0           69d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.133485s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.047845s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.178079s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.047003s remote_ip=132.226.175.206
