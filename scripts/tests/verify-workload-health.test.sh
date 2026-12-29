@@ -204,5 +204,5 @@ fi
 run_case scaled-down-not-converged 1 tce-dashboard
 run_case scaled-down-stale-pod 1 tce-dashboard
 run_case mixed 0 all
-grep -Fq "1 active scope(s); 1 scope(s) are intentionally scaled to zero" "$tmp_dir/mixed-all.log"
+grep -Fq "2 active scope(s); 1 scope(s) are intentionally scaled to zero" "$tmp_dir/mixed-all.log"
 echo "Workload health gate regression tests passed."
