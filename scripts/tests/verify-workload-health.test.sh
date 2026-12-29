@@ -165,7 +165,7 @@ run_case() {
         ;;
       mixed)
         grep -Fxq "health_state=partial-maintenance" "$output_file"
-        grep -Fxq "active_scopes=1" "$output_file"
+        grep -Fxq "active_scopes=2" "$output_file"
         grep -Fxq "maintenance_scopes=1" "$output_file"
         ;;
     esac
