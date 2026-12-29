@@ -375,6 +375,12 @@ jobs:
       - name: Scope TCE promotion changes
         run: |
           set -euo pipefail
+          # Re-dispatching a release whose digests are already on master is a safe no-op:
+          # no PR is created and the coordinator triggers reconciliation again.
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "TCE digests are already promoted; nothing to change."
+            exit 0
+          fi
           test "$(git diff --name-only)" = 'apps/tce-dashboard/overlays/prod/kustomization.yaml' || {
             echo '::error::TCE paired promotion must change only its production Kustomize overlay.'
             git diff --name-only
