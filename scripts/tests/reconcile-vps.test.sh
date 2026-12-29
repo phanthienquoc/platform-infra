@@ -112,6 +112,7 @@ if run_script plan; then rc=0; else rc=$?; fi
 grep -Fq 'get namespace k3s-debug -o name' "$TMP/calls"
 grep -Fq 'get namespace microfe-platform -o name' "$TMP/calls"
 grep -Fq 'get namespace tce-prod -o name' "$TMP/calls"
+grep -Fq 'get namespace iot-prod -o name' "$TMP/calls"
 grep -Fq 'diff -k environments/prod' "$TMP/calls"
 assert_no_apply
 
@@ -131,6 +132,11 @@ assert_no_apply
 
 # Explicit apply creates declared namespaces only through the production Kustomize root.
 if run_script apply MISSING_NAMESPACE=tce-prod; then rc=0; else rc=$?; fi
+[[ "$rc" == "0" ]]
+assert_one_production_apply
+
+# A newly declared namespace must not turn into a diff error that blocks every other app.
+if run_script apply MISSING_NAMESPACE=iot-prod DIFF_EXIT=2; then rc=0; else rc=$?; fi
 [[ "$rc" == "0" ]]
 assert_one_production_apply
 

@@ -158,7 +158,7 @@ run_diff_block = reconcile_script.split("run_diff() {", 1)[1].split("\n}\n\ncase
 if re.search(r"(?m)^\s*(?:run_kubectl|sudo).*\b(?:apply|create)\b", run_diff_block):
     fail("reconcile-vps.sh run_diff must not create or apply Kubernetes resources.")
 for required in (
-    "required_namespaces=(k3s-debug microfe-platform tce-prod)",
+    "required_namespaces=(k3s-debug microfe-platform tce-prod iot-prod)",
     "grep -Eqi 'NotFound|not found'",
     "return 2",
     "Read-only plan reports namespace drift",
@@ -1416,8 +1416,8 @@ auth_service_config = (ROOT / "platform" / "auth-service" / "configmap.yaml").re
 network_boundaries = (ROOT / "scripts" / "validate-network-boundaries.sh").read_text(encoding="utf-8")
 keycloak_ci = read("keycloak-ci.yml")
 cert_manager_fetch = (ROOT / "scripts" / "prepare-cert-manager-manifest.sh").read_text(encoding="utf-8")
-if "Expected exactly 3 production Ingress resources" not in network_boundaries:
-    fail("Network-boundary validation must expect TCE, MicroFE, and the mrcute root intro Ingress resources.")
+if "Expected exactly 4 production Ingress resources" not in network_boundaries:
+    fail("Network-boundary validation must expect TCE, MicroFE, the mrcute root intro, and the ESP32 OTA Ingress resources.")
 if "GH_TOKEN: ${{ github.token }}" not in keycloak_ci:
     fail("Keycloak CI must provide the read-only GitHub token for the pinned cert-manager release asset.")
 if 'curl_args+=(--header "Authorization: Bearer ${GH_TOKEN}")' in cert_manager_fetch:
