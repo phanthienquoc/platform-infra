@@ -79,7 +79,7 @@ case "${1:-}" in
     ;;
   policy-version)
     [[ "$#" -eq 1 ]] || exit 2
-    echo "platform-kubectl policy: rollout-status-v16-readonly-certificates"
+    echo "platform-kubectl policy: rollout-status-v17-blue-worker"
     exit 0
     ;;
   reconcile-ghcr-pull)
@@ -95,7 +95,7 @@ case "${1:-}" in
     }
     # Single platform-owned pull credential for all production GHCR workloads.
     # Keep this allowlist aligned with the private-image production namespaces.
-    ghcr_namespaces=(microfe-platform tce-prod)
+    ghcr_namespaces=(microfe-platform tce-prod blue-prod)
     for namespace in "${ghcr_namespaces[@]}"; do
       if ! "${KUBECTL[@]}" get namespace "$namespace" >/dev/null 2>&1; then
         echo "Skipping GHCR setup for absent namespace: $namespace"
@@ -361,6 +361,17 @@ case "${1:-}" in
       fi
     }
 
+    # Blue is onboarded in stages: its Deployment may legitimately not exist yet.
+    restart_blue_if_blocked() {
+      local existing
+      existing="$("${KUBECTL[@]}" -n blue-prod get deployment blue-worker --ignore-not-found -o name)"
+      if [[ -z "$existing" ]]; then
+        echo "Blue worker is not deployed; nothing to restart."
+        return 0
+      fi
+      restart_if_blocked blue-prod blue-worker
+    }
+
     case "$2" in
       microfe)
         restart_if_blocked microfe-platform microfe-shell
@@ -373,12 +384,16 @@ case "${1:-}" in
         restart_if_blocked tce-prod tce-service
         restart_if_blocked tce-prod tce-frontend
         ;;
+      blue-xchange)
+        restart_blue_if_blocked
+        ;;
       all)
         restart_if_blocked microfe-platform microfe-auth
         restart_if_blocked microfe-platform microfe-shell
         restart_if_blocked microfe-platform microfe-ws
         restart_if_blocked tce-prod tce-service
         restart_if_blocked tce-prod tce-frontend
+        restart_blue_if_blocked
         ;;
       *)
         echo "platform-kubectl: unsupported image-pull restart scope '$2'" >&2
@@ -435,6 +450,7 @@ case "${1:-}" in
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/microfe-shell" && "${4:-}" == "-n" && "${5:-}" == "microfe-platform" && "${6:-}" == "--timeout=180s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/microfe-shell -n microfe-platform --timeout=180s
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/keycloak" && "${4:-}" == "-n" && "${5:-}" == "microfe-platform" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/keycloak -n microfe-platform --timeout=300s
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/microfe-ws" && "${4:-}" == "-n" && "${5:-}" == "microfe-platform" && "${6:-}" == "--timeout=180s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/microfe-ws -n microfe-platform --timeout=180s
+    [[ "${2:-}" == "status" && "${3:-}" == "deployment/blue-worker" && "${4:-}" == "-n" && "${5:-}" == "blue-prod" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/blue-worker -n blue-prod --timeout=300s
     ;;
   scale)
     [[ "$#" -eq 6 && "${2:-}" == "deployment/microfe-auth" && "${3:-}" == "deployment/keycloak" && "${4:-}" == "--replicas=0" && "${5:-}" == "-n" && "${6:-}" == "microfe-platform" ]] || {
@@ -453,7 +469,7 @@ echo "platform-kubectl: command is not allowlisted" >&2
 exit 2
 EOF
 chmod 0755 /usr/local/sbin/platform-kubectl
-echo "platform-kubectl policy: rollout-status-v16-readonly-certificates"
+echo "platform-kubectl policy: rollout-status-v17-blue-worker"
 cat >/usr/local/sbin/platform-crictl <<'EOF'
 #!/usr/bin/env bash
 # Root-owned restricted CRI interface for the platform cleanup helper.

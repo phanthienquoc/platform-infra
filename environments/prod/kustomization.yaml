@@ -8,4 +8,5 @@ resources:
 - ../../platform/iot-ota
 - ../../apps/tce-dashboard/overlays/prod
 - ../../apps/mrcute-intro
+- ../../apps/blue-xchange/namespace
 # reconcile trigger: mrcute root intro retry after push-scope fix (#1871)

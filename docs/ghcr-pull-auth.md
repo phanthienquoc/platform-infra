@@ -33,6 +33,7 @@ The platform-owned Secret name is `ghcr-pull`. The reconciler applies it to exis
 
 - `microfe-platform`
 - `tce-prod`
+- `blue-prod`
 
 It attaches `ghcr-pull` to each namespace's `default` ServiceAccount and normalizes any Deployment-level `imagePullSecrets` override for workloads whose container or init-container image uses `ghcr.io/`. This prevents a stale per-app name such as `ghcr-secret` from bypassing the platform credential. Public images in the same namespace remain public; the secret contains credentials only for GHCR.
 
