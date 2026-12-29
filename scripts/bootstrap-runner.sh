@@ -503,6 +503,14 @@ else
   ./svc.sh install "$RUNNER_USER"
 fi
 
-./svc.sh start
+# "start" is a no-op for a listener that is active but no longer accepts jobs.
+# Restart it unless a job is running, so bootstrap can recover a hung runner.
+if pgrep -f "$RUNNER_DIR/bin/Runner.Worker" >/dev/null; then
+  echo "A job is running; leaving the runner service untouched."
+  ./svc.sh start
+else
+  ./svc.sh stop
+  ./svc.sh start
+fi
 
 echo "Runner bootstrap complete: $RUNNER_NAME"
