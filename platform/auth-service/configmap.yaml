@@ -13,4 +13,4 @@ data:
   JWT_REFRESH_TTL_SECONDS: "2592000"
   PASSKEY_RP_ID: "mrcute.space"
   PASSKEY_RP_NAME: "MRCute"
-  PASSKEY_ORIGIN: "https://auth.mrcute.space"
+  PASSKEY_ORIGIN: "https://auth.mrcute.space,https://tce.mrcute.space"
