@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -19,7 +20,10 @@ ROOT_MAPPING_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*:")
 APP_IMAGES = {
     "auth-service": (
         "platform/auth-service/kustomization.yaml",
-        ("ghcr.io/phanthienquoc/auth-service/auth",),
+        (
+            "ghcr.io/phanthienquoc/auth-service/auth",
+            "ghcr.io/phanthienquoc/auth-service/web",
+        ),
     ),
     "tce-dashboard": (
         "apps/tce-dashboard/overlays/prod/kustomization.yaml",
@@ -35,6 +39,12 @@ APP_IMAGES = {
             "ghcr.io/phanthienquoc/microfe-ws",
         ),
     ),
+}
+
+# Auth API and Web are released separately, so a release tag only identifies one of them.
+AUTH_COMPONENT_IMAGES = {
+    "auth": "ghcr.io/phanthienquoc/auth-service/auth",
+    "web": "ghcr.io/phanthienquoc/auth-service/web",
 }
 
 
@@ -134,7 +144,14 @@ def extract_digest(content: str, image: str) -> str:
     require(DIGEST.fullmatch(digest) is not None, f"{image} has an invalid sha256 digest.")
     return digest
 
-def resolve(app: str, release: str, source_commit: str, root: Path = Path(".")) -> list[tuple[str, str, str]]:
+
+def resolve(
+    app: str,
+    release: str,
+    source_commit: str,
+    root: Path = Path("."),
+    component: str | None = None,
+) -> list[tuple[str, str, str]]:
     require(app in APP_IMAGES, f"Retired or unsupported GitOps-ready application: {app!r}.")
     require(SHA.fullmatch(source_commit) is not None, "source_commit must be a full lowercase 40-character SHA.")
     if app in ("auth-service", "tce-dashboard"):
@@ -153,7 +170,14 @@ def resolve(app: str, release: str, source_commit: str, root: Path = Path(".")) 
     require(path.is_file(), f"GitOps image manifest does not exist: {manifest_path}.")
     content = path.read_text(encoding="utf-8")
     validate_image_set(content, images)
-    return [(image, immutable_tag, extract_digest(content, image)) for image in images]
+    released = images
+    if app == "auth-service":
+        require(component in AUTH_COMPONENT_IMAGES, f"Unsupported auth-service component: {component!r}.")
+        # The other component must still be digest-pinned, but belongs to another release.
+        for image in images:
+            extract_digest(content, image)
+        released = (AUTH_COMPONENT_IMAGES[component],)
+    return [(image, immutable_tag, extract_digest(content, image)) for image in released]
 
 
 def self_test() -> None:
@@ -261,12 +285,38 @@ def self_test() -> None:
     else:
         raise SystemExit("GitOps image-ref self-test accepted a retired app.")
 
-    print("GitOps ready image-ref self-tests passed (5 positive extraction, 1 section-scope isolation, 16 negative contract cases).")
+    auth_web = AUTH_COMPONENT_IMAGES["web"]
+    auth_pair = auth_fixture + f"- name: {auth_web}\n  newName: {auth_web}\n  digest: {digest_b}\n"
+    release = f"prod-v1.2.3-{source}"
+    with tempfile.TemporaryDirectory() as directory:
+        manifest = Path(directory) / APP_IMAGES["auth-service"][0]
+        manifest.parent.mkdir(parents=True)
+
+        def resolve_auth(content: str, component: str | None) -> list[tuple[str, str, str]]:
+            manifest.write_text(content, encoding="utf-8")
+            return resolve("auth-service", release, source, Path(directory), component)
+
+        require(resolve_auth(auth_pair, "auth") == [(auth_image, release, digest_a)], "Auth API release failed.")
+        require(resolve_auth(auth_pair, "web") == [(auth_web, release, digest_b)], "Auth Web release failed.")
+        for content, component in (
+            (auth_pair, None),
+            (auth_pair, "release"),
+            (auth_fixture, "auth"),
+            (auth_pair.replace(f"digest: {digest_b}", "newTag: latest"), "auth"),
+        ):
+            try:
+                resolve_auth(content, component)
+            except ContractError:
+                continue
+            raise SystemExit("GitOps image-ref self-test accepted an invalid Auth component or image set.")
+
+    print("GitOps ready image-ref self-tests passed (7 positive extraction, 1 section-scope isolation, 20 negative contract cases).")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app")
+    parser.add_argument("--component")
     parser.add_argument("--release")
     parser.add_argument("--source-commit")
     parser.add_argument("--root", type=Path, default=Path("."))
@@ -278,7 +328,9 @@ def main() -> int:
     if not all((args.app, args.release, args.source_commit)):
         parser.error("--app, --release and --source-commit are required unless --self-test is used.")
     try:
-        for image, tag, digest in resolve(args.app, args.release, args.source_commit, args.root):
+        for image, tag, digest in resolve(
+            args.app, args.release, args.source_commit, args.root, args.component
+        ):
             print(f"{image}\t{tag}\t{digest}")
     except (OSError, ContractError) as exc:
         print(f"::error::GitOps-ready image reference validation failed: {exc}", file=sys.stderr)
