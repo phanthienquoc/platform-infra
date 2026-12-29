@@ -22,6 +22,7 @@ run-name: Reconcile VPS — ${{ github.event.client_payload.app || inputs.target
           - all
           - auth-service
           - tce-dashboard
+          - blue-xchange
           - microfe
           - keycloak
           - auth-shutdown
@@ -208,7 +209,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$TARGET_APP" in
-            all|auth-service|tce-dashboard|microfe|keycloak|auth-shutdown) ;;
+            all|auth-service|tce-dashboard|blue-xchange|microfe|keycloak|auth-shutdown) ;;
             *) echo "::error::Unsupported deployment scope: $TARGET_APP"; exit 1 ;;
           esac
           echo "Deployment scope: $TARGET_APP"
@@ -227,16 +228,16 @@ jobs:
         if: ${{ env.RECONCILE_MODE == 'apply' }}
         run: |
           set -euo pipefail
-          expected="platform-kubectl policy: rollout-status-v16-readonly-certificates"
+          expected="platform-kubectl policy: rollout-status-v17-blue-worker"
           for attempt in $(seq 1 24); do
             if policy="$(sudo /usr/local/sbin/platform-kubectl policy-version 2>/dev/null)" && [[ "$policy" == "$expected" ]]; then
-              echo "Runner policy v16 (read-only Certificate inventory) is ready."
+              echo "Runner policy v17 (Blue worker rollout) is ready."
               exit 0
             fi
-            echo "Waiting for runner bootstrap policy v16 (attempt $attempt/24)..."
+            echo "Waiting for runner bootstrap policy v17 (attempt $attempt/24)..."
             sleep 5
           done
-          echo "Runner policy is not updated to read-only Certificate inventory v16; refusing production apply." >&2
+          echo "Runner policy is not updated to Blue worker policy v17; refusing production apply." >&2
           exit 1
       - name: Validate GHCR pull access before mutating cluster credentials
         if: ${{ env.RECONCILE_MODE == 'apply' && steps.scope.outputs.target_app != 'keycloak' && steps.scope.outputs.target_app != 'auth-shutdown' }}
@@ -828,6 +829,61 @@ jobs:
             exit 1
           fi
 
+  deploy-blue-xchange:
+    name: Deploy lane — Blue worker
+    needs: reconcile
+    outputs:
+      health_state: ${{ steps.health.outputs.health_state }}
+      active_scopes: ${{ steps.health.outputs.active_scopes }}
+      maintenance_scopes: ${{ steps.health.outputs.maintenance_scopes }}
+    if: ${{ needs.reconcile.result == 'success' && needs.reconcile.outputs.mode == 'apply' && (needs.reconcile.outputs.target_app == 'all' || needs.reconcile.outputs.target_app == 'blue-xchange') }}
+    runs-on: [self-hosted, linux, arm64, platform-infra, k3s, vps]
+    environment: production
+    concurrency:
+      group: deploy-blue-xchange
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify clean runner worktree
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [[ -n "$status" ]]; then
+            echo "::error::Checkout is not clean; refusing to use persistent self-hosted workspace."
+            printf '%s\\n' "$status"
+            exit 1
+          fi
+      - name: Verify Blue rollout
+        if: ${{ needs.reconcile.outputs.drift == 'true' }}
+        run: |
+          set -euo pipefail
+          if ! grep -Fxq -- '- ../../apps/blue-xchange/overlays/prod' environments/prod/kustomization.yaml; then
+            echo "::notice::Blue is not enabled in environments/prod yet; skipping rollout verification."
+            exit 0
+          fi
+          # Recreate drains the old pod (up to 60s) before the new one starts.
+          sudo /usr/local/sbin/platform-kubectl rollout status deployment/blue-worker -n blue-prod --timeout=300s
+      - name: Verify Blue workload health
+        id: health
+        env:
+          TARGET_APP: blue-xchange
+        run: |
+          set -euo pipefail
+          bash scripts/verify-workload-health.sh
+      - name: Verify runner worktree remains clean
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [[ -n "$status" ]]; then
+            echo "::error::Reconciliation modified the checked-out repository; refusing to reuse a dirty self-hosted workspace."
+            printf '%s\\n' "$status"
+            exit 1
+          fi
+
   deployment-lane-summary:
     name: Deployment lane summary / final gate
     needs:
@@ -835,6 +891,7 @@ jobs:
       - deploy-auth-service
       - deploy-microfe
       - deploy-tce-dashboard
+      - deploy-blue-xchange
       - deploy-keycloak
     if: ${{ always() && needs.reconcile.result == 'success' && needs.reconcile.outputs.mode == 'apply' }}
     runs-on: ubuntu-latest
@@ -848,6 +905,8 @@ jobs:
           MICROFE_HEALTH_STATE: ${{ needs.deploy-microfe.outputs.health_state }}
           TCE_RESULT: ${{ needs.deploy-tce-dashboard.result }}
           TCE_HEALTH_STATE: ${{ needs.deploy-tce-dashboard.outputs.health_state }}
+          BLUE_RESULT: ${{ needs.deploy-blue-xchange.result }}
+          BLUE_HEALTH_STATE: ${{ needs.deploy-blue-xchange.outputs.health_state }}
           KEYCLOAK_RESULT: ${{ needs.deploy-keycloak.result }}
           KEYCLOAK_HEALTH_STATE: ${{ needs.deploy-keycloak.outputs.health_state }}
         run: |
@@ -881,6 +940,7 @@ jobs:
           check_lane auth-service "$AUTH_RESULT" "$AUTH_HEALTH_STATE"
           check_lane microfe "$MICROFE_RESULT" "$MICROFE_HEALTH_STATE"
           check_lane tce-dashboard "$TCE_RESULT" "$TCE_HEALTH_STATE"
+          check_lane blue-xchange "$BLUE_RESULT" "$BLUE_HEALTH_STATE"
           if [ "$TARGET_APP" = "keycloak" ]; then
             check_lane keycloak "$KEYCLOAK_RESULT" "$KEYCLOAK_HEALTH_STATE"
           fi

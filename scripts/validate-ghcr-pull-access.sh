@@ -24,7 +24,7 @@ if [ "$TARGET_APP" = "keycloak" ]; then
 fi
 
 case "$TARGET_APP" in
-  all|auth-service|tce-dashboard|microfe) ;;
+  all|auth-service|tce-dashboard|microfe|blue-xchange) ;;
   *)
     echo "::error::Unsupported deployment scope for GHCR pull-access preflight: $TARGET_APP" >&2
     exit 1
@@ -47,7 +47,18 @@ packages=()
 for package in "${all_packages[@]}"; do
   include=0
   case "$TARGET_APP" in
-    all) include=1 ;;
+    all)
+      include=1
+      # Before its first release Blue has no package and is not deployed, so it
+      # must not block reconciliation of the other applications.
+      if [[ "$package" == phanthienquoc/blue-xchange/* ]] &&
+        ! grep -Fxq -- '- ../../apps/blue-xchange/overlays/prod' environments/prod/kustomization.yaml; then
+        include=0
+      fi
+      ;;
+    blue-xchange)
+      [[ "$package" == phanthienquoc/blue-xchange/* ]] && include=1
+      ;;
     auth-service)
       [[ "$package" == phanthienquoc/auth-service/* ]] && include=1
       ;;

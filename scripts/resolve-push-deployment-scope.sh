@@ -39,6 +39,9 @@ resolve_scope() {
       apps/tce-dashboard/*)
         scopes[tce-dashboard]=1
         ;;
+      apps/blue-xchange/*)
+        scopes[blue-xchange]=1
+        ;;
       platform/keycloak/*.md)
         # Operator documentation beside Keycloak manifests is not a workload change.
         ;;
@@ -62,7 +65,7 @@ resolve_scope() {
       environments/prod/*|platform/cert-manager/*|platform/k3s-debug-logs/*|scripts/reconcile-vps.sh|scripts/prepare-cert-manager-manifest.sh|scripts/guard-reconcile-images.sh|scripts/validate-ghcr-pull-access.sh|scripts/verify-workload-health.sh)
         cluster_wide=1
         ;;
-      .github/workflows/*|scripts/resolve-push-deployment-scope.sh|scripts/bootstrap-runner.sh|scripts/bootstrap-*-runner.sh|scripts/decommission-*-namespaces.sh|scripts/validate-*.py|scripts/validate-*.sh|scripts/verify-reconcile-*.py|scripts/verify-*-publisher-run.*|scripts/verify-*-gitops-digests.*|scripts/tests/*|docs/*|debug/vps-latest.md)
+      .github/workflows/*|scripts/resolve-push-deployment-scope.sh|scripts/bootstrap-runner.sh|scripts/bootstrap-*-runner.sh|scripts/decommission-*-namespaces.sh|scripts/validate-*.py|scripts/validate-*.sh|scripts/verify-reconcile-*.py|scripts/verify-*-publisher-run.*|scripts/verify-*-dispatch-payload.sh|scripts/verify-gitops-ready-*.py|scripts/verify-*-gitops-digests.*|scripts/tests/*|docs/*|debug/vps-latest.md)
         # CI, documentation, inspection snapshots and manual-only/retired helpers
         # do not introduce a production workload scope of their own. Keep the
         # shared GHCR access validator above cluster-wide because it gates apply.
@@ -141,6 +144,8 @@ self_test() {
   assert_failure apps/tce-vps-control-mcp/package.json
   assert_scope tce-dashboard apps/tce-dashboard/overlays/prod/kustomization.yaml apps/tce-vps-control-mcp/package.json
   assert_failure .github/workflows/validate-manifests.yml scripts/validate-workflow-contracts.py docs/cross-repo-deployment-tracker.md debug/vps-latest.md
+  assert_scope blue-xchange apps/blue-xchange/overlays/prod/deployment.yaml
+  assert_scope all apps/blue-xchange/README.md apps/blue-xchange/namespace/namespace.yaml environments/prod/kustomization.yaml scripts/verify-blue-dispatch-payload.sh scripts/verify-gitops-ready-dispatch.py scripts/validate-blue-manifests.sh
   assert_scope all environments/prod/kustomization.yaml
   assert_scope all platform/iot-ota/deployment.yaml
   assert_scope all apps/mrcute-intro/kustomization.yaml apps/mrcute-intro/configmaps.yaml apps/mrcute-intro/deployment.yaml apps/mrcute-intro/service.yaml apps/mrcute-intro/ingress.yaml

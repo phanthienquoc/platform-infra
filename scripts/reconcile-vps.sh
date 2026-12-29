@@ -27,7 +27,7 @@ run_kubectl() {
 
 run_diff() {
   local rc namespace output
-  local required_namespaces=(k3s-debug microfe-platform tce-prod iot-prod)
+  local required_namespaces=(k3s-debug microfe-platform tce-prod iot-prod blue-prod)
   local missing_namespaces=()
 
   [[ -s "$CERT_MANAGER_MANIFEST_FILE" ]] || {

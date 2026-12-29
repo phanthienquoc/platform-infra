@@ -107,6 +107,8 @@ jobs:
           bash scripts/tests/verify-tce-dispatch-payload.test.sh
           bash scripts/tests/verify-tce-microfe-dispatch-payload.test.sh
           bash scripts/tests/verify-tce-publisher-run.test.sh
+          bash scripts/tests/verify-blue-release.test.sh
+          bash scripts/tests/blue-onboarding.test.sh
           bash scripts/tests/verify-tce-microfe-publisher-run.test.sh
           python3 scripts/promote-tce-image-digests.py --self-test
           python3 scripts/resolve-tce-gitops-image-refs.py --self-test

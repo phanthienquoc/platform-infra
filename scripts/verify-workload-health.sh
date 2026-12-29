@@ -4,9 +4,29 @@ set -euo pipefail
 
 TARGET_APP="${TARGET_APP:-all}"
 
+# Blue is onboarded in stages and has no workload until its overlay is enabled.
+blue_enabled=false
+if grep -Fxq -- '- ../../apps/blue-xchange/overlays/prod' \
+  "$(dirname "${BASH_SOURCE[0]}")/../environments/prod/kustomization.yaml"; then
+  blue_enabled=true
+fi
+
 case "$TARGET_APP" in
   all)
     namespaces=(tce-prod microfe-platform iot-prod)
+    if [[ "$blue_enabled" == true ]]; then
+      namespaces+=(blue-prod)
+    fi
+    ;;
+  blue-xchange)
+    if [[ "$blue_enabled" != true ]]; then
+      echo "::notice::Blue is not enabled in environments/prod yet; no live workload health is asserted."
+      if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+        printf 'health_state=maintenance\nactive_scopes=0\nmaintenance_scopes=1\n' >> "$GITHUB_OUTPUT"
+      fi
+      exit 0
+    fi
+    namespaces=(blue-prod)
     ;;
   tce-dashboard)
     namespaces=(tce-prod)
