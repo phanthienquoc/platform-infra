@@ -1070,8 +1070,15 @@ for required in (
 ):
     if required not in tce_provenance:
         fail(f"TCE source-run verifier is missing required provenance/digest guard: {required}")
-if "Authorization" in tce_provenance:
-    fail("Public TCE source-run verification must not introduce a cross-repository credential.")
+# TCE-dashboard is private. Its credential may reach only the fixed source-run API, from one step.
+if tce_provenance.count("Authorization: Bearer $TCE_SOURCE_READ_TOKEN") != 2 or tce_provenance.count("Authorization") != 2:
+    fail("TCE source-run verification must authenticate exactly its run and jobs requests.")
+if tce_provenance.count("curl ") != 2 or tce_provenance.count("https://") != 1:
+    fail("TCE source-run verification must not send its credential to any other endpoint.")
+tce_source_token = "TCE_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}"
+tce_provenance_step = tce_promotion.split("- name: Verify TCE release payload and publisher provenance", 1)[1].split("\n      - name:", 1)[0]
+if tce_source_token not in tce_provenance_step or promotion.count("RUNNER_REGISTRATION_PAT") != 1:
+    fail("Only the TCE provenance step may receive the TCE source-run credential.")
 if "scripts/tests/verify-tce-publisher-run.test.sh" not in (ROOT / ".github" / "workflows" / "validate-github-actions.yml").read_text(encoding="utf-8"):
     fail("TCE source-run provenance regression tests must run in validate-github-actions.")
 
