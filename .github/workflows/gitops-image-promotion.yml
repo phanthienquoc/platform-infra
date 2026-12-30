@@ -307,6 +307,7 @@ jobs:
           SOURCE_EVENT: ${{ github.event.client_payload.source_event }}
           SOURCE_HEAD_SHA: ${{ github.event.client_payload.source_head_sha }}
           SOURCE_COMMIT: ${{ github.event.client_payload.source_head_sha }}
+          TCE_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}
         run: |
           set -euo pipefail
           test "$APP" = "tce-dashboard" || { echo "::error::Unsupported TCE release application: $APP"; exit 1; }

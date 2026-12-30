@@ -10,11 +10,11 @@ mkdir -p "$tmp_dir/bin"
 cat > "$tmp_dir/bin/curl" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
+authorized=false
 for arg in "$@"; do
-  case "$arg" in
-    *Authorization*) echo "Unexpected cross-repository credential passed to public TCE API." >&2; exit 4 ;;
-  esac
+  [[ "$arg" == "Authorization: Bearer sample-read-token" ]] && authorized=true
 done
+[[ "$authorized" == true ]] || { echo "TCE source request is missing its credential." >&2; exit 4; }
 url="${!#}"
 if [[ "$url" == "$MOCK_JOBS_API_URL" ]]; then
   cat "$MOCK_JOBS_RESPONSE_FILE"
@@ -126,6 +126,7 @@ run_validator() {
     SERVICE_DIGEST="$sample_service_digest" \
     TCE_PROVENANCE_MAX_ATTEMPTS=2 \
     TCE_PROVENANCE_RETRY_DELAY_SECONDS=0 \
+    TCE_SOURCE_READ_TOKEN="${SAMPLE_TOKEN-sample-read-token}" \
     bash "$validator"
 }
 
@@ -146,6 +147,11 @@ MOCK_CURL_FIRST_RESPONSE="$tmp_dir/in-progress.json" run_validator >/dev/null
 make_run completed success > "$tmp_dir/response.json"
 unset MOCK_CURL_FIRST_RESPONSE
 run_validator >/dev/null
+if output="$(SAMPLE_TOKEN="" run_validator 2>&1)"; then
+  echo "Expected TCE provenance validation failure: missing credential" >&2
+  exit 1
+fi
+[[ "$output" == *"TCE_SOURCE_READ_TOKEN is required"* ]]
 
 # Reusing an already-published immutable tag skips the push, but must still pass
 # the registry digest and ARM64 verification step.

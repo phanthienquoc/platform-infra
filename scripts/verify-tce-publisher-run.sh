@@ -10,6 +10,8 @@ SOURCE_COMMIT="${SOURCE_COMMIT:-}"
 RELEASE="${RELEASE:-}"
 WEB_DIGEST="${WEB_DIGEST:-}"
 SERVICE_DIGEST="${SERVICE_DIGEST:-}"
+# TCE-dashboard is private, so its Actions API needs a credential. It is only ever sent to API_URL.
+TCE_SOURCE_READ_TOKEN="${TCE_SOURCE_READ_TOKEN:-}"
 MAX_ATTEMPTS="${TCE_PROVENANCE_MAX_ATTEMPTS:-12}"
 RETRY_DELAY_SECONDS="${TCE_PROVENANCE_RETRY_DELAY_SECONDS:-5}"
 
@@ -29,6 +31,7 @@ fail() {
 [[ "$SERVICE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "TCE service digest must be sha256:<64 lowercase hex>."
 [[ "$MAX_ATTEMPTS" =~ ^[1-9][0-9]*$ ]] || fail "TCE_PROVENANCE_MAX_ATTEMPTS must be a positive integer."
 [[ "$RETRY_DELAY_SECONDS" =~ ^[0-9]+$ ]] || fail "TCE_PROVENANCE_RETRY_DELAY_SECONDS must be a non-negative integer."
+[[ -n "$TCE_SOURCE_READ_TOKEN" ]] || fail "TCE_SOURCE_READ_TOKEN is required to read the private TCE source run."
 
 API_URL="https://api.github.com/repos/phanthienquoc/TCE-dashboard/actions/runs/$SOURCE_RUN_ID"
 
@@ -36,12 +39,13 @@ for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   if ! source_run="$(curl --fail-with-body --silent --show-error \
     --connect-timeout 5 --max-time 15 \
     -H "Accept: application/vnd.github+json" \
+    -H "Authorization: Bearer $TCE_SOURCE_READ_TOKEN" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "$API_URL" 2>/dev/null)"; then
     if (( attempt == MAX_ATTEMPTS )); then
-      fail "Unable to fetch public TCE source run #$SOURCE_RUN_ID from the GitHub Actions API."
+      fail "Unable to fetch TCE source run #$SOURCE_RUN_ID from the GitHub Actions API. Check that the token can read Actions on TCE-dashboard."
     fi
-    echo "Waiting for public TCE source run #$SOURCE_RUN_ID to become visible (attempt $attempt/$MAX_ATTEMPTS)."
+    echo "Waiting for TCE source run #$SOURCE_RUN_ID to become visible (attempt $attempt/$MAX_ATTEMPTS)."
     sleep "$RETRY_DELAY_SECONDS"
     continue
   fi
@@ -87,9 +91,10 @@ jobs_api_url="$API_URL/jobs?per_page=100"
 if ! jobs_response="$(curl --fail-with-body --silent --show-error \
   --connect-timeout 5 --max-time 15 \
   -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $TCE_SOURCE_READ_TOKEN" \
   -H "X-GitHub-Api-Version: 2022-11-28" \
   "$jobs_api_url" 2>/dev/null)"; then
-  fail "Unable to fetch TCE publisher run #$SOURCE_RUN_ID job evidence from the public GitHub Actions API."
+  fail "Unable to fetch TCE publisher run #$SOURCE_RUN_ID job evidence from the GitHub Actions API."
 fi
 
 verify_job_success() {
@@ -135,7 +140,7 @@ verify_publish_step() {
 
 # A successful top-level run is not sufficient provenance on its own: prove the
 # exact release dependency chain, both native ARM64 builds, registry digest checks,
-# and the handoff back to Platform Infra from the public Actions jobs API.
+# and the handoff back to Platform Infra from the Actions jobs API.
 verify_job_success "Require master for production release"
 verify_job_success "Notify Telegram — release started"
 verify_job_success "Resolve production image tag"
