@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2026-12-30T04:28:58+00:00
+Generated: 2026-12-30T05:56:53+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.7Gi       1.6Gi        84Mi        18Gi        19Gi
+Mem:            23Gi       3.7Gi       2.8Gi        85Mi        16Gi        19Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   35G   11G  76% /
+/dev/sda1        45G   33G   13G  73% /
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        45G   35G   11G  76% /
-disk_pressure: normal (76%)
- 04:28:58 up 242 days, 14:19,  1 user,  load average: 0.68, 0.52, 0.40
+/dev/sda1        45G   33G   13G  73% /
+disk_pressure: normal (73%)
+ 05:56:53 up 242 days, 15:47,  1 user,  load average: 1.49, 1.17, 0.57
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -42,16 +42,16 @@ disk_pressure: normal (76%)
 1606709 /opt/actions-runner/bin/Runner.Listener run --startuptype service
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
-     Active: active (running) since Tue 2026-12-29 15:57:00 UTC; 12h ago
+     Active: active (running) since Tue 2026-12-29 15:57:00 UTC; 13h ago
    Main PID: 1606699 (runsvc.sh)
-      Tasks: 58 (limit: 28686)
-     Memory: 675.5M
-        CPU: 17min 10.816s
+      Tasks: 57 (limit: 28686)
+     Memory: 679.8M
+        CPU: 20min 50.555s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─1606699 /bin/bash /opt/actions-runner/runsvc.sh
              ├─1606702 ./externals/node24/bin/node ./bin/RunnerService.js
              ├─1606709 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─2203947 sudo /usr/local/sbin/platform-kubectl port-forward -n microfe-platform svc/microfe-ws 18080:8080
+             ├─2279040 sudo /usr/local/sbin/platform-kubectl port-forward -n microfe-platform svc/microfe-ws 18080:8080
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v17-blue-worker
@@ -125,7 +125,7 @@ Active platform namespaces:
 NAME               STATUS   AGE
 cert-manager       Active   126d
 default            Active   130d
-k3s-debug          Active   82d
+k3s-debug          Active   83d
 kube-node-lease    Active   130d
 kube-public        Active   130d
 kube-system        Active   130d
@@ -151,16 +151,16 @@ cert-manager-cainjector-b644b66f7-l8jdq   1/1     Running   1 (126d ago)   126d 
 cert-manager-webhook-76d97df888-wwq49     1/1     Running   0              126d   10.42.0.99    tce-k3s-01   <none>           <none>
 -- namespace microfe-platform --
 NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
-microfe-auth-5c54b89c8d-k2wpl       1/1     Running   0          12h   10.42.0.36    tce-k3s-01   <none>           <none>
-microfe-auth-web-76456d5bbb-ssgs5   1/1     Running   0          15h   10.42.0.17    tce-k3s-01   <none>           <none>
+microfe-auth-5c54b89c8d-k2wpl       1/1     Running   0          14h   10.42.0.36    tce-k3s-01   <none>           <none>
+microfe-auth-web-76456d5bbb-ssgs5   1/1     Running   0          16h   10.42.0.17    tce-k3s-01   <none>           <none>
 microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          59d   10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28         1/1     Running   0          59d   10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj       1/1     Running   0          33d   10.42.0.213   tce-k3s-01   <none>           <none>
-nats-7bc8d9f768-q682m               1/1     Running   0          81d   10.42.0.178   tce-k3s-01   <none>           <none>
+nats-7bc8d9f768-q682m               1/1     Running   0          82d   10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
-NAME                            READY   STATUS    RESTARTS   AGE   IP           NODE         NOMINATED NODE   READINESS GATES
-tce-frontend-7d877bff79-ks6mn   1/1     Running   0          98s   10.42.0.64   tce-k3s-01   <none>           <none>
-tce-service-6d756c4c59-j7f94    1/1     Running   0          98s   10.42.0.65   tce-k3s-01   <none>           <none>
+NAME                            READY   STATUS    RESTARTS   AGE    IP           NODE         NOMINATED NODE   READINESS GATES
+tce-frontend-696c7d4cc5-hn4pk   1/1     Running   0          106s   10.42.0.72   tce-k3s-01   <none>           <none>
+tce-service-8b768564d-pqlsp     1/1     Running   0          106s   10.42.0.73   tce-k3s-01   <none>           <none>
 -- namespace k3s-debug --
 
 ### Pod imageID evidence
@@ -181,8 +181,8 @@ microfe-platform	microfe-shell-7b44b44dfb-ln4sw	container	shell	sha256:d6d34a138
 microfe-platform	microfe-ws-5bc979dd77-txd28	container	ws	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	true	0
 microfe-platform	mrcute-intro-6fd77b5495-tf6xj	container	nginx	docker.io/nginxinc/nginx-unprivileged:1.27-alpine	docker.io/nginxinc/nginx-unprivileged@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0	true	0
 microfe-platform	nats-7bc8d9f768-q682m	container	nats	docker.io/library/nats:2.12-alpine	docker.io/library/nats@sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6	true	0
-tce-prod	tce-frontend-7d877bff79-ks6mn	container	frontend	sha256:2170e445a7d1e3e79fe40d744ed6093d10076b398fb87308667c831ec05ed030	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:35c0a9a6023a6f212c052910ecce72a13f1ef330b09bec0b7e84a4e8d8ef9101	true	0
-tce-prod	tce-service-6d756c4c59-j7f94	container	service	sha256:4c3a7ce147e50850311a4f8dc23e12a572184379196df35978d51fbd2dadc2e2	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:a110032ca7db1657617abea40b8b49ff43a8e7d8f43b3282a12acf0eb53a7351	true	0
+tce-prod	tce-frontend-696c7d4cc5-hn4pk	container	frontend	sha256:f2d7a0d4ec080188201852b354778c20a7136a712c6a80acf21e76aa2d821db8	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:4e7b0476268692185622884f19d8c2f8e7c89dfaaab594bcc3ca56eb43314716	true	0
+tce-prod	tce-service-8b768564d-pqlsp	container	service	sha256:af6f291372fb40646a6f45252878ab41bb28aadf50e7505ad29bb80d18020c22	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:08ed56f6e4bed63297332845d86271a97a5fd78a9b755a2c750af9405c63f4b1	true	0
 
 ### Deployments
 NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
@@ -201,7 +201,7 @@ microfe-auth-web   1/1     1            1           28d
 microfe-shell      1/1     1            1           85d
 microfe-ws         1/1     1            1           85d
 mrcute-intro       1/1     1            1           33d
-nats               1/1     1            1           81d
+nats               1/1     1            1           82d
 NAME           READY   UP-TO-DATE   AVAILABLE   AGE
 tce-frontend   1/1     1            1           126d
 tce-service    1/1     1            1           126d
@@ -217,8 +217,8 @@ pvc-9aed95ca-8365-46a4-a06a-d8f26d600456   1Gi        RWO            Delete     
 ### Recent failure events
 
 ### TCE service diagnostics (last 2h; redacted)
-NAME                           READY   STATUS    RESTARTS   AGE    IP           NODE         NOMINATED NODE   READINESS GATES
-tce-service-6d756c4c59-j7f94   1/1     Running   0          103s   10.42.0.65   tce-k3s-01   <none>           <none>
+NAME                          READY   STATUS    RESTARTS   AGE    IP           NODE         NOMINATED NODE   READINESS GATES
+tce-service-8b768564d-pqlsp   1/1     Running   0          112s   10.42.0.73   tce-k3s-01   <none>           <none>
 
 ### CRI image inventory
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
@@ -226,8 +226,8 @@ Images used by active platform namespaces (repo tags, repo digests, image ID, pi
 	ghcr.io/phanthienquoc/auth-service/web@sha256:a1982b6dd4db540bba034f25c74f563d76b475b2a5ab2df62b51865504714ffe	sha256:058a894ec77ea413a26593365ff414afcc4f4a498875d83fbff2ffca9e17af8f	false	74875986
 	ghcr.io/phanthienquoc/microfe-shell@sha256:ae64acc032ce13d046ab78c9628b5b0b308f812b67ddfab7503d91e5a3ed8dcd	sha256:d6d34a138c9fb485abe5e70cf0b084e2d8cf482474be71ba0397819b2697f059	false	25830437
 	ghcr.io/phanthienquoc/microfe-ws@sha256:416bc16ade0becf398b0554571f6813985c55dffaf742042a7edef10ca2ea16d	sha256:a26e88e61c4420c79b2f23d6ca68b0b67880a3423cb773c48094ac77fc72aa99	false	65079739
-	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:a110032ca7db1657617abea40b8b49ff43a8e7d8f43b3282a12acf0eb53a7351	sha256:4c3a7ce147e50850311a4f8dc23e12a572184379196df35978d51fbd2dadc2e2	false	361744224
-	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:35c0a9a6023a6f212c052910ecce72a13f1ef330b09bec0b7e84a4e8d8ef9101	sha256:2170e445a7d1e3e79fe40d744ed6093d10076b398fb87308667c831ec05ed030	false	75399261
+	ghcr.io/phanthienquoc/tce-dashboard/service@sha256:08ed56f6e4bed63297332845d86271a97a5fd78a9b755a2c750af9405c63f4b1	sha256:af6f291372fb40646a6f45252878ab41bb28aadf50e7505ad29bb80d18020c22	false	361756137
+	ghcr.io/phanthienquoc/tce-dashboard/web@sha256:4e7b0476268692185622884f19d8c2f8e7c89dfaaab594bcc3ca56eb43314716	sha256:f2d7a0d4ec080188201852b354778c20a7136a712c6a80acf21e76aa2d821db8	false	75426911
 quay.io/jetstack/cert-manager-cainjector:v1.21.1	quay.io/jetstack/cert-manager-cainjector@sha256:ccf6b919ec0500745a47a910118f834f9636d0aac1ff221245cd2557ed8c7c98	sha256:187d7de7d1d04dd40dbc62236b0e75eea4a0ae336b0de824c6e27e28fb102381	false	11030656
 quay.io/jetstack/cert-manager-controller:v1.21.1	quay.io/jetstack/cert-manager-controller@sha256:416a2d76870d996460e62bd7f521bf14fa017be9e3e904aab92163a331fcb61a	sha256:5283ffc3ebd6cf46ecf84f5e56730734b3de8d3de456c3a909f0077b5337c55d	false	22296047
 quay.io/jetstack/cert-manager-webhook:v1.21.1	quay.io/jetstack/cert-manager-webhook@sha256:d8b3961b51c8c7320633f8208dc46bf88aa13804d0f7cbe48a096b2c523cee42	sha256:4694bc08f6c866b0820ff7e82d673029b6d48ba0aaf79af528987ca114f426ec	false	17710712
@@ -278,15 +278,15 @@ microfe-auth-web   ClusterIP   10.43.63.72    <none>        3000/TCP            
 microfe-shell      ClusterIP   10.43.6.23     <none>        80/TCP              85d
 microfe-ws         ClusterIP   10.43.86.34    <none>        8080/TCP            85d
 mrcute-intro       ClusterIP   10.43.38.34    <none>        80/TCP              33d
-nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   81d
+nats               ClusterIP   10.43.147.69   <none>        4222/TCP,8222/TCP   82d
 NAME                               CLASS     HOSTS                                                ADDRESS      PORTS     AGE
 keycloak-public                    traefik   sso.mrcute.space                                     10.0.0.120   80, 443   74d
 keycloak-registration-rate-limit   traefik   sso.mrcute.space                                     10.0.0.120   80, 443   63d
 microfe-public                     traefik   app.mrcute.space,auth.mrcute.space,ws.mrcute.space   10.0.0.120   80, 443   85d
 mrcute-root                        traefik   mrcute.space                                         10.0.0.120   80, 443   33d
 -- namespace tce-prod --
-tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web@sha256:35c0a9a6023a6f212c052910ecce72a13f1ef330b09bec0b7e84a4e8d8ef9101
-tce-prod   tce-service    ghcr.io/phanthienquoc/tce-dashboard/service@sha256:a110032ca7db1657617abea40b8b49ff43a8e7d8f43b3282a12acf0eb53a7351
+tce-prod   tce-frontend   ghcr.io/phanthienquoc/tce-dashboard/web@sha256:4e7b0476268692185622884f19d8c2f8e7c89dfaaab594bcc3ca56eb43314716
+tce-prod   tce-service    ghcr.io/phanthienquoc/tce-dashboard/service@sha256:08ed56f6e4bed63297332845d86271a97a5fd78a9b755a2c750af9405c63f4b1
 NAME           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
 tce-frontend   ClusterIP   10.43.99.130    <none>        80/TCP     126d
 tce-service    ClusterIP   10.43.189.227   <none>        8210/TCP   126d
@@ -306,5 +306,5 @@ keycloak   0/0     0            0           74d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.133835s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.048218s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.163644s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.046830s remote_ip=132.226.175.206
