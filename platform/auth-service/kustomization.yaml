@@ -10,4 +10,4 @@ images:
   digest: sha256:5c7e557dada50e2d606e56c7febdd4687da71aa3aa281975fbdac14a0a4573a9
 - name: ghcr.io/phanthienquoc/auth-service/web
   newName: ghcr.io/phanthienquoc/auth-service/web
-  digest: sha256:a1982b6dd4db540bba034f25c74f563d76b475b2a5ab2df62b51865504714ffe
+  digest: sha256:509a2a88f71951dd3ec2451ddc8c75cc097dccdf7daa2a195e03d49529b5c1cc
