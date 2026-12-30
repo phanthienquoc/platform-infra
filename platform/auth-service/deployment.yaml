@@ -57,8 +57,8 @@ spec:
             httpGet:
               path: /api/ready
               port: 4010
-            # /api/ready performs five Supabase REST table checks; avoid a 5s polling loop.
-            periodSeconds: 10
+            # Each check reads six tables of the shared Supabase database, day and night.
+            periodSeconds: 60
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
