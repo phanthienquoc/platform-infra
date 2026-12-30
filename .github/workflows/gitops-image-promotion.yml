@@ -40,7 +40,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gitops-image-promotion-${{ github.event.client_payload.app || inputs.app }}-${{ github.event.client_payload.component || inputs.component || github.event.client_payload.release }}
+  # One promotion at a time per application: two releases edit the same digests, and the
+  # second PR conflicts when it was branched before the first one merged. A newer release
+  # replaces an older one that is still waiting, which is safe because it contains it.
+  group: gitops-image-promotion-${{ github.event.action || github.event_name }}-${{ github.event.client_payload.app || inputs.app }}-${{ github.event.client_payload.component || inputs.component || 'release' }}
   cancel-in-progress: false
 
 jobs:

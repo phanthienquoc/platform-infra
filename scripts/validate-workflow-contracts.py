@@ -297,6 +297,12 @@ def promotion_job_block(job_name: str) -> str:
     return tail[:next_job.start()] if next_job else tail
 
 
+promotion_concurrency = promotion.split("\nconcurrency:\n", 1)[1].split("\njobs:", 1)[0]
+if "client_payload.release" in promotion_concurrency or "client_payload.app || inputs.app" not in promotion_concurrency:
+    fail("GitOps promotion must run one release at a time per application.")
+if "cancel-in-progress: false" not in promotion_concurrency:
+    fail("A running GitOps promotion must not be cancelled.")
+
 guard_job = promotion_job_block("reject-non-master-manual-run")
 if not re.search(r"(?m)^    permissions: \{\}\s*$", guard_job):
     fail("The non-master manual rejection job must have no GITHUB_TOKEN permissions.")
