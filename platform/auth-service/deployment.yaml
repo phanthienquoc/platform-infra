@@ -55,10 +55,11 @@ spec:
             failureThreshold: 30
           readinessProbe:
             httpGet:
-              path: /api/ready
+              path: /api/health
               port: 4010
-            # Each check reads six tables of the shared Supabase database, day and night.
-            periodSeconds: 60
+            # Not /api/ready: it reads six tables of the shared database each time, and with one
+            # replica there is no other pod to send users to when the database is down.
+            periodSeconds: 10
             timeoutSeconds: 3
           livenessProbe:
             httpGet:

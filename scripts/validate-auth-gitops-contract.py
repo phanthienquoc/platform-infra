@@ -164,7 +164,7 @@ def validate(objects: list[dict[str, Any]]) -> str:
 
     expected_probes = {
         "startupProbe": "/api/health",
-        "readinessProbe": "/api/ready",
+        "readinessProbe": "/api/health",
         "livenessProbe": "/api/health",
     }
     for probe_name, expected_path in expected_probes.items():
@@ -232,7 +232,7 @@ def fixture() -> list[dict[str, Any]]:
                                     for key in REQUIRED_SECRET_KEYS
                                 ],
                                 "startupProbe": {"httpGet": {"path": "/api/health", "port": 4010}},
-                                "readinessProbe": {"httpGet": {"path": "/api/ready", "port": 4010}},
+                                "readinessProbe": {"httpGet": {"path": "/api/health", "port": 4010}},
                                 "livenessProbe": {"httpGet": {"path": "/api/health", "port": 4010}},
                             }
                         ]
