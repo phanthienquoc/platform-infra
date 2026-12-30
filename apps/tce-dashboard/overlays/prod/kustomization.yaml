@@ -9,7 +9,7 @@ images:
 # Keep the image tag immutable and update both components together per release.
 - name: ghcr.io/phanthienquoc/tce-dashboard/web
   newName: ghcr.io/phanthienquoc/tce-dashboard/web
-  digest: sha256:9ad93d7f6d3ed84723720137484cf572dc1b5d4834721ab00dd37073d5f29c16
+  digest: sha256:9a3686d254faae6b6dfdcef6e804c318fa2fb4c3d8b9fcb81e6d27f9b9daad59
 - name: ghcr.io/phanthienquoc/tce-dashboard/service
   newName: ghcr.io/phanthienquoc/tce-dashboard/service
-  digest: sha256:329725ba9d12c4f4a74685fb3a1a60eaf141adb798cda6cec635196184507286
+  digest: sha256:7cbfd5f383736314f7b0c3e9d3d9b119dc501d21427e5809df69652c21c8c143
