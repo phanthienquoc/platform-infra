@@ -2,7 +2,7 @@
 
 Turns Vietnamese stories into audio. This cluster runs the web app and queue (`nghe`)
 and the text fetcher (`tai-chu`). Fetched text is kept in MongoDB Atlas. Voice generation needs a GPU and runs on the
-owner's PC: it connects out to `https://truyen.mrcute.space` and pulls work, so no port
+owner's PC: it connects out to `https://doctruyen.mrcute.space` and pulls work, so no port
 is opened at home. Source, tests and image build are in the `doc-truyen` repository.
 
 Release flow: WF-03 in `doc-truyen` builds and publishes one ARM64 image, then sends
@@ -20,15 +20,21 @@ here, and `reconcile-vps` deploys it.
 The node disk is shared and `local-path` does not enforce claim sizes. Audio takes about
 0.6 MB per minute. `nghe` stops taking work when less than `MIN_FREE_GB` is free on the node.
 
+## Sign-in
+
+`nghe` uses MrCute ID (`auth.mrcute.space`), the same accounts as TCE. The Auth service must run a release that
+registers the `doc-truyen` client; older ones answer "not registered". `nghe` receives only the identity, never a
+token that TCE accepts, and lets in only `DOC_TRUYEN_ALLOW_EMAILS`.
+
 ## Bring-up
 
 Keep each step a separate PR:
 
 1. Merge the onboarding PR. It creates the namespace only and updates the runner policy to v18.
-2. Point DNS `truyen.mrcute.space` at the Traefik ingress. DNS is not managed here.
+2. Point DNS `doctruyen.mrcute.space` at the Traefik ingress. DNS is not managed here.
 3. Check that the PAT in `RUNNER_REGISTRATION_PAT` has `Actions: read` on the private `doc-truyen`. Promotion
    uses it to verify the release run. Add three secrets to the `production` Environment (Settings, Environments):
-   `DOC_TRUYEN_APP_PASSWORD` (10+ characters), `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
+   `DOC_TRUYEN_ALLOW_EMAILS` (MrCute ID emails that may sign in), `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
    `DOC_TRUYEN_MONGO_URL` (the `mongodb+srv://` string with its user; `readWrite` on `doc_truyen` is enough).
    The VPS address must be in the Atlas access list.
 4. Run `reconcile-vps` with `mode=apply`, `target_app=doc-truyen`, `provision_credentials=true`. It creates
@@ -39,7 +45,7 @@ Keep each step a separate PR:
    failed promotion job. It pins the first real digest.
 6. Add `- ../../apps/doc-truyen/overlays/prod` to `environments/prod/kustomization.yaml`, and keep the
    namespace line. This creates the volume and deploys the app.
-7. On the PC, start the voice worker with `SERVER=https://truyen.mrcute.space` and the same `WORKER_TOKEN`.
+7. On the PC, start the voice worker with `SERVER=https://doctruyen.mrcute.space` and the same `WORKER_TOKEN`.
 
 ## Rollback
 

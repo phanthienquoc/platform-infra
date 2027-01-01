@@ -37,8 +37,8 @@ spec:
             - name: BIND
               value: 0.0.0.0
             - name: APP_HOSTS
-              value: truyen.mrcute.space,nghe
-            # Refuse to start without a login password and a worker token.
+              value: doctruyen.mrcute.space,nghe
+            # Refuse to start without a login and a worker token.
             - name: REQUIRE_AUTH
               value: "1"
             # The node disk is shared with every other app and local-path does not enforce the claim size.
@@ -46,11 +46,16 @@ spec:
               value: "6"
             - name: TZ
               value: Asia/Ho_Chi_Minh
-            - name: APP_PASSWORD
+            # Sign-in through MrCute ID, like TCE. Anyone can register there, so only ALLOW_EMAILS get in.
+            - name: AUTH_URL
+              value: https://auth.mrcute.space
+            - name: AUTH_API
+              value: http://microfe-auth.microfe-platform.svc.cluster.local
+            - name: ALLOW_EMAILS
               valueFrom:
                 secretKeyRef:
                   name: doc-truyen-secrets
-                  key: APP_PASSWORD
+                  key: ALLOW_EMAILS
             - name: WORKER_TOKEN
               valueFrom:
                 secretKeyRef:

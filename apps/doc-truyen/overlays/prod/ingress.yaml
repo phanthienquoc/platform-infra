@@ -9,10 +9,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - truyen.mrcute.space
+        - doctruyen.mrcute.space
       secretName: doc-truyen-tls
   rules:
-    - host: truyen.mrcute.space
+    - host: doctruyen.mrcute.space
       http:
         paths:
           - path: /

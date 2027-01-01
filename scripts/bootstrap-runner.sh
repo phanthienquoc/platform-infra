@@ -269,24 +269,24 @@ case "${1:-}" in
       exit 2
     }
     # Read three newline-delimited values from stdin. Never echo them or enable shell tracing.
-    IFS= read -r app_password || true
+    IFS= read -r allow_emails || true
     IFS= read -r worker_token || true
     IFS= read -r mongo_url || true
-    [[ "${#app_password}" -ge 10 && "${#worker_token}" -ge 24 && "$mongo_url" == mongodb+srv://?*:?*@?* ]] || {
-      unset app_password worker_token mongo_url
-      echo "platform-kubectl: need a password of 10+ characters, a worker token of 24+ and a mongodb+srv:// URL with credentials; values suppressed" >&2
+    [[ "$allow_emails" == ?*@?* && "${#worker_token}" -ge 24 && "$mongo_url" == mongodb+srv://?*:?*@?* ]] || {
+      unset allow_emails worker_token mongo_url
+      echo "platform-kubectl: need at least one allowed email, a worker token of 24+ and a mongodb+srv:// URL with credentials; values suppressed" >&2
       exit 2
     }
     if ! {
-      printf 'APP_PASSWORD=%s\n' "$app_password"
+      printf 'ALLOW_EMAILS=%s\n' "$allow_emails"
       printf 'WORKER_TOKEN=%s\n' "$worker_token"
       printf 'MONGO_URL=%s\n' "$mongo_url"
     } | "${KUBECTL[@]}" -n doc-truyen-prod create secret generic doc-truyen-secrets --from-env-file=/dev/stdin --dry-run=client -o yaml | "${KUBECTL[@]}" apply -f - >/dev/null; then
-      unset app_password worker_token mongo_url
+      unset allow_emails worker_token mongo_url
       echo "platform-kubectl: failed to provision the Doc Truyen runtime Secret; values suppressed" >&2
       exit 1
     fi
-    unset app_password worker_token mongo_url
+    unset allow_emails worker_token mongo_url
     echo "Doc Truyen runtime Secret provisioned in doc-truyen-prod; values suppressed."
     exit 0
     ;;
