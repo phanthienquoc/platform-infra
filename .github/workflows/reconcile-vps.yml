@@ -23,6 +23,7 @@ run-name: Reconcile VPS — ${{ github.event.client_payload.app || inputs.target
           - auth-service
           - tce-dashboard
           - blue-xchange
+          - doc-truyen
           - microfe
           - keycloak
           - auth-shutdown
@@ -209,7 +210,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$TARGET_APP" in
-            all|auth-service|tce-dashboard|blue-xchange|microfe|keycloak|auth-shutdown) ;;
+            all|auth-service|tce-dashboard|blue-xchange|doc-truyen|microfe|keycloak|auth-shutdown) ;;
             *) echo "::error::Unsupported deployment scope: $TARGET_APP"; exit 1 ;;
           esac
           echo "Deployment scope: $TARGET_APP"
@@ -228,16 +229,16 @@ jobs:
         if: ${{ env.RECONCILE_MODE == 'apply' }}
         run: |
           set -euo pipefail
-          expected="platform-kubectl policy: rollout-status-v17-blue-worker"
+          expected="platform-kubectl policy: rollout-status-v18-doc-truyen"
           for attempt in $(seq 1 24); do
             if policy="$(sudo /usr/local/sbin/platform-kubectl policy-version 2>/dev/null)" && [[ "$policy" == "$expected" ]]; then
-              echo "Runner policy v17 (Blue worker rollout) is ready."
+              echo "Runner policy v18 (Doc Truyen rollout) is ready."
               exit 0
             fi
-            echo "Waiting for runner bootstrap policy v17 (attempt $attempt/24)..."
+            echo "Waiting for runner bootstrap policy v18 (attempt $attempt/24)..."
             sleep 5
           done
-          echo "Runner policy is not updated to Blue worker policy v17; refusing production apply." >&2
+          echo "Runner policy is not updated to Doc Truyen policy v18; refusing production apply." >&2
           exit 1
       - name: Validate GHCR pull access before mutating cluster credentials
         if: ${{ env.RECONCILE_MODE == 'apply' && steps.scope.outputs.target_app != 'keycloak' && steps.scope.outputs.target_app != 'auth-shutdown' }}
@@ -303,6 +304,27 @@ jobs:
             sudo /usr/local/sbin/platform-kubectl provision-auth-secret
           unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY JWT_SECRET MFA_ENCRYPTION_KEY
           sudo /usr/local/sbin/platform-kubectl verify-auth-secret
+
+      - name: Provision Doc Truyen runtime Secret from platform-infra Environment
+        # Only for its own scope, so a missing value never blocks the other applications.
+        if: ${{ env.RECONCILE_MODE == 'apply' && env.PROVISION_CREDENTIALS == 'true' && steps.scope.outputs.target_app == 'doc-truyen' }}
+        env:
+          DOC_TRUYEN_APP_PASSWORD: ${{ secrets.DOC_TRUYEN_APP_PASSWORD }}
+          DOC_TRUYEN_WORKER_TOKEN: ${{ secrets.DOC_TRUYEN_WORKER_TOKEN }}
+          DOC_TRUYEN_MONGO_URL: ${{ secrets.DOC_TRUYEN_MONGO_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          for name in DOC_TRUYEN_APP_PASSWORD DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required production Environment Secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s\n%s\n%s\n' "$DOC_TRUYEN_APP_PASSWORD" "$DOC_TRUYEN_WORKER_TOKEN" "$DOC_TRUYEN_MONGO_URL" |
+            sudo /usr/local/sbin/platform-kubectl provision-doc-truyen-secret
+          unset DOC_TRUYEN_APP_PASSWORD DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL
 
       - name: Bootstrap GHCR pull credentials
         if: ${{ env.RECONCILE_MODE == 'apply' && env.PROVISION_CREDENTIALS == 'true' && steps.scope.outputs.target_app != 'keycloak' && steps.scope.outputs.target_app != 'auth-shutdown' }}
@@ -885,6 +907,62 @@ jobs:
             exit 1
           fi
 
+  deploy-doc-truyen:
+    name: Deploy lane — Doc Truyen
+    needs: reconcile
+    outputs:
+      health_state: ${{ steps.health.outputs.health_state }}
+      active_scopes: ${{ steps.health.outputs.active_scopes }}
+      maintenance_scopes: ${{ steps.health.outputs.maintenance_scopes }}
+    if: ${{ needs.reconcile.result == 'success' && needs.reconcile.outputs.mode == 'apply' && (needs.reconcile.outputs.target_app == 'all' || needs.reconcile.outputs.target_app == 'doc-truyen') }}
+    runs-on: [self-hosted, linux, arm64, platform-infra, k3s, vps]
+    environment: production
+    concurrency:
+      group: deploy-doc-truyen
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify clean runner worktree
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [[ -n "$status" ]]; then
+            echo "::error::Checkout is not clean; refusing to use persistent self-hosted workspace."
+            printf '%s\\n' "$status"
+            exit 1
+          fi
+      - name: Verify Doc Truyen rollout
+        if: ${{ needs.reconcile.outputs.drift == 'true' }}
+        run: |
+          set -euo pipefail
+          if ! grep -Fxq -- '- ../../apps/doc-truyen/overlays/prod' environments/prod/kustomization.yaml; then
+            echo "::notice::Doc Truyen is not enabled in environments/prod yet; skipping rollout verification."
+            exit 0
+          fi
+          for deployment in nghe tai-chu; do
+            sudo /usr/local/sbin/platform-kubectl rollout status "deployment/$deployment" -n doc-truyen-prod --timeout=300s
+          done
+      - name: Verify Doc Truyen workload health
+        id: health
+        env:
+          TARGET_APP: doc-truyen
+        run: |
+          set -euo pipefail
+          bash scripts/verify-workload-health.sh
+      - name: Verify runner worktree remains clean
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [[ -n "$status" ]]; then
+            echo "::error::Reconciliation modified the checked-out repository; refusing to reuse a dirty self-hosted workspace."
+            printf '%s\\n' "$status"
+            exit 1
+          fi
+
   deployment-lane-summary:
     name: Deployment lane summary / final gate
     needs:
@@ -893,6 +971,7 @@ jobs:
       - deploy-microfe
       - deploy-tce-dashboard
       - deploy-blue-xchange
+      - deploy-doc-truyen
       - deploy-keycloak
     if: ${{ always() && needs.reconcile.result == 'success' && needs.reconcile.outputs.mode == 'apply' }}
     runs-on: ubuntu-latest
@@ -908,6 +987,8 @@ jobs:
           TCE_HEALTH_STATE: ${{ needs.deploy-tce-dashboard.outputs.health_state }}
           BLUE_RESULT: ${{ needs.deploy-blue-xchange.result }}
           BLUE_HEALTH_STATE: ${{ needs.deploy-blue-xchange.outputs.health_state }}
+          DOC_TRUYEN_RESULT: ${{ needs.deploy-doc-truyen.result }}
+          DOC_TRUYEN_HEALTH_STATE: ${{ needs.deploy-doc-truyen.outputs.health_state }}
           KEYCLOAK_RESULT: ${{ needs.deploy-keycloak.result }}
           KEYCLOAK_HEALTH_STATE: ${{ needs.deploy-keycloak.outputs.health_state }}
         run: |
@@ -942,6 +1023,7 @@ jobs:
           check_lane microfe "$MICROFE_RESULT" "$MICROFE_HEALTH_STATE"
           check_lane tce-dashboard "$TCE_RESULT" "$TCE_HEALTH_STATE"
           check_lane blue-xchange "$BLUE_RESULT" "$BLUE_HEALTH_STATE"
+          check_lane doc-truyen "$DOC_TRUYEN_RESULT" "$DOC_TRUYEN_HEALTH_STATE"
           if [ "$TARGET_APP" = "keycloak" ]; then
             check_lane keycloak "$KEYCLOAK_RESULT" "$KEYCLOAK_HEALTH_STATE"
           fi

@@ -36,6 +36,10 @@ APP_IMAGES = {
         "apps/blue-xchange/overlays/prod/kustomization.yaml",
         ("ghcr.io/phanthienquoc/blue-xchange/worker",),
     ),
+    "doc-truyen": (
+        "apps/doc-truyen/overlays/prod/kustomization.yaml",
+        ("ghcr.io/phanthienquoc/doc-truyen/app",),
+    ),
     "microfe": (
         "platform/microfe/kustomization.yaml",
         (
@@ -158,7 +162,7 @@ def resolve(
 ) -> list[tuple[str, str, str]]:
     require(app in APP_IMAGES, f"Retired or unsupported GitOps-ready application: {app!r}.")
     require(SHA.fullmatch(source_commit) is not None, "source_commit must be a full lowercase 40-character SHA.")
-    if app in ("auth-service", "tce-dashboard", "blue-xchange"):
+    if app in ("auth-service", "tce-dashboard", "blue-xchange", "doc-truyen"):
         match = PROD_RELEASE.fullmatch(release)
         require(match is not None and match.group(1) == source_commit,
                 f"{app} release tag must end with the exact source_commit.")

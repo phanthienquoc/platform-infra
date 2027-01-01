@@ -42,6 +42,9 @@ resolve_scope() {
       apps/blue-xchange/*)
         scopes[blue-xchange]=1
         ;;
+      apps/doc-truyen/*)
+        scopes[doc-truyen]=1
+        ;;
       platform/keycloak/*.md)
         # Operator documentation beside Keycloak manifests is not a workload change.
         ;;
@@ -145,7 +148,9 @@ self_test() {
   assert_scope tce-dashboard apps/tce-dashboard/overlays/prod/kustomization.yaml apps/tce-vps-control-mcp/package.json
   assert_failure .github/workflows/validate-manifests.yml scripts/validate-workflow-contracts.py docs/cross-repo-deployment-tracker.md debug/vps-latest.md
   assert_scope blue-xchange apps/blue-xchange/overlays/prod/deployment.yaml
+  assert_scope doc-truyen apps/doc-truyen/overlays/prod/deployment.yaml
   assert_scope all apps/blue-xchange/README.md apps/blue-xchange/namespace/namespace.yaml environments/prod/kustomization.yaml scripts/verify-blue-dispatch-payload.sh scripts/verify-gitops-ready-dispatch.py scripts/validate-blue-manifests.sh
+  assert_scope all apps/doc-truyen/README.md apps/doc-truyen/namespace/namespace.yaml environments/prod/kustomization.yaml scripts/verify-doc-truyen-dispatch-payload.sh scripts/verify-gitops-ready-dispatch.py scripts/validate-doc-truyen-manifests.sh
   assert_scope all environments/prod/kustomization.yaml
   assert_scope all platform/iot-ota/deployment.yaml
   assert_scope all apps/mrcute-intro/kustomization.yaml apps/mrcute-intro/configmaps.yaml apps/mrcute-intro/deployment.yaml apps/mrcute-intro/service.yaml apps/mrcute-intro/ingress.yaml

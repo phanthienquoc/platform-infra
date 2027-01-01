@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tai-chu
+  labels:
+    app.kubernetes.io/name: tai-chu
+    app.kubernetes.io/part-of: doc-truyen
+spec:
+  # One fetcher, so the pause between chapters holds for the whole site.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tai-chu
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tai-chu
+        app.kubernetes.io/part-of: doc-truyen
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tai-chu
+          image: ghcr.io/phanthienquoc/doc-truyen/app
+          command: ["python", "-m", "app.worker", "fetch"]
+          env:
+            - name: SERVER
+              value: http://nghe
+            - name: WORKER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: doc-truyen-secrets
+                  key: WORKER_TOKEN
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

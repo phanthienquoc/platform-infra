@@ -79,7 +79,7 @@ case "${1:-}" in
     ;;
   policy-version)
     [[ "$#" -eq 1 ]] || exit 2
-    echo "platform-kubectl policy: rollout-status-v17-blue-worker"
+    echo "platform-kubectl policy: rollout-status-v18-doc-truyen"
     exit 0
     ;;
   reconcile-ghcr-pull)
@@ -95,7 +95,7 @@ case "${1:-}" in
     }
     # Single platform-owned pull credential for all production GHCR workloads.
     # Keep this allowlist aligned with the private-image production namespaces.
-    ghcr_namespaces=(microfe-platform tce-prod blue-prod)
+    ghcr_namespaces=(microfe-platform tce-prod blue-prod doc-truyen-prod)
     for namespace in "${ghcr_namespaces[@]}"; do
       if ! "${KUBECTL[@]}" get namespace "$namespace" >/dev/null 2>&1; then
         echo "Skipping GHCR setup for absent namespace: $namespace"
@@ -263,6 +263,33 @@ case "${1:-}" in
     echo "Auth runtime Secret exists and contains all required keys; values suppressed."
     exit 0
     ;;
+  provision-doc-truyen-secret)
+    [[ "$#" -eq 1 ]] || {
+      echo "platform-kubectl: provision-doc-truyen-secret takes no arguments; values must be provided on stdin" >&2
+      exit 2
+    }
+    # Read three newline-delimited values from stdin. Never echo them or enable shell tracing.
+    IFS= read -r app_password || true
+    IFS= read -r worker_token || true
+    IFS= read -r mongo_url || true
+    [[ "${#app_password}" -ge 10 && "${#worker_token}" -ge 24 && "$mongo_url" == mongodb+srv://?*:?*@?* ]] || {
+      unset app_password worker_token mongo_url
+      echo "platform-kubectl: need a password of 10+ characters, a worker token of 24+ and a mongodb+srv:// URL with credentials; values suppressed" >&2
+      exit 2
+    }
+    if ! {
+      printf 'APP_PASSWORD=%s\n' "$app_password"
+      printf 'WORKER_TOKEN=%s\n' "$worker_token"
+      printf 'MONGO_URL=%s\n' "$mongo_url"
+    } | "${KUBECTL[@]}" -n doc-truyen-prod create secret generic doc-truyen-secrets --from-env-file=/dev/stdin --dry-run=client -o yaml | "${KUBECTL[@]}" apply -f - >/dev/null; then
+      unset app_password worker_token mongo_url
+      echo "platform-kubectl: failed to provision the Doc Truyen runtime Secret; values suppressed" >&2
+      exit 1
+    fi
+    unset app_password worker_token mongo_url
+    echo "Doc Truyen runtime Secret provisioned in doc-truyen-prod; values suppressed."
+    exit 0
+    ;;
   provision-keycloak-secret)
     [[ "$#" -eq 1 ]] || {
       echo "platform-kubectl: provision-keycloak-secret takes no arguments; values must be provided on stdin" >&2
@@ -372,6 +399,19 @@ case "${1:-}" in
       restart_if_blocked blue-prod blue-worker
     }
 
+    # Doc Truyen is onboarded in stages too.
+    restart_doc_truyen_if_blocked() {
+      local deployment existing
+      for deployment in nghe tai-chu; do
+        existing="$("${KUBECTL[@]}" -n doc-truyen-prod get deployment "$deployment" --ignore-not-found -o name)"
+        if [[ -z "$existing" ]]; then
+          echo "doc-truyen-prod/$deployment is not deployed; nothing to restart."
+          continue
+        fi
+        restart_if_blocked doc-truyen-prod "$deployment"
+      done
+    }
+
     case "$2" in
       microfe)
         restart_if_blocked microfe-platform microfe-shell
@@ -387,6 +427,9 @@ case "${1:-}" in
       blue-xchange)
         restart_blue_if_blocked
         ;;
+      doc-truyen)
+        restart_doc_truyen_if_blocked
+        ;;
       all)
         restart_if_blocked microfe-platform microfe-auth
         restart_if_blocked microfe-platform microfe-shell
@@ -394,6 +437,7 @@ case "${1:-}" in
         restart_if_blocked tce-prod tce-service
         restart_if_blocked tce-prod tce-frontend
         restart_blue_if_blocked
+        restart_doc_truyen_if_blocked
         ;;
       *)
         echo "platform-kubectl: unsupported image-pull restart scope '$2'" >&2
@@ -451,6 +495,8 @@ case "${1:-}" in
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/keycloak" && "${4:-}" == "-n" && "${5:-}" == "microfe-platform" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/keycloak -n microfe-platform --timeout=300s
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/microfe-ws" && "${4:-}" == "-n" && "${5:-}" == "microfe-platform" && "${6:-}" == "--timeout=180s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/microfe-ws -n microfe-platform --timeout=180s
     [[ "${2:-}" == "status" && "${3:-}" == "deployment/blue-worker" && "${4:-}" == "-n" && "${5:-}" == "blue-prod" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/blue-worker -n blue-prod --timeout=300s
+    [[ "${2:-}" == "status" && "${3:-}" == "deployment/nghe" && "${4:-}" == "-n" && "${5:-}" == "doc-truyen-prod" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/nghe -n doc-truyen-prod --timeout=300s
+    [[ "${2:-}" == "status" && "${3:-}" == "deployment/tai-chu" && "${4:-}" == "-n" && "${5:-}" == "doc-truyen-prod" && "${6:-}" == "--timeout=300s" && "${7:-}" == "" ]] && exec "${KUBECTL[@]}" rollout status deployment/tai-chu -n doc-truyen-prod --timeout=300s
     ;;
   scale)
     [[ "$#" -eq 6 && "${2:-}" == "deployment/microfe-auth" && "${3:-}" == "deployment/keycloak" && "${4:-}" == "--replicas=0" && "${5:-}" == "-n" && "${6:-}" == "microfe-platform" ]] || {
@@ -469,7 +515,7 @@ echo "platform-kubectl: command is not allowlisted" >&2
 exit 2
 EOF
 chmod 0755 /usr/local/sbin/platform-kubectl
-echo "platform-kubectl policy: rollout-status-v17-blue-worker"
+echo "platform-kubectl policy: rollout-status-v18-doc-truyen"
 cat >/usr/local/sbin/platform-crictl <<'EOF'
 #!/usr/bin/env bash
 # Root-owned restricted CRI interface for the platform cleanup helper.

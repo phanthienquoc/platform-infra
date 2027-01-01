@@ -24,8 +24,13 @@ if grep -nE '^  type: (LoadBalancer|NodePort)$' "$output"; then
 fi
 
 ingress_count="$(grep -c '^kind: Ingress$' "$output" || true)"
-if [ "$ingress_count" -ne 4 ]; then
-  echo "Expected exactly 4 production Ingress resources after adding the ESP32 OTA endpoint, found $ingress_count."
+expected_ingresses=4
+# Doc Truyen adds its public endpoint only once its overlay is enabled.
+if grep -Fxq -- '- ../../apps/doc-truyen/overlays/prod' environments/prod/kustomization.yaml; then
+  expected_ingresses=5
+fi
+if [ "$ingress_count" -ne "$expected_ingresses" ]; then
+  echo "Expected exactly $expected_ingresses production Ingress resources, found $ingress_count."
   exit 1
 fi
 
@@ -36,6 +41,7 @@ auth.mrcute.space
 app.mrcute.space
 ws.mrcute.space
 ota.mrcute.space
+truyen.mrcute.space
 '
 for host in "${hosts[@]}"; do
   grep -qx "$host" <<< "$allowed" || { echo "Unexpected externally routable host: $host"; exit 1; }

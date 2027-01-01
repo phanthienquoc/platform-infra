@@ -33,6 +33,7 @@ on:
     types:
       - tce-release-requested
       - blue-release-requested
+      - doc-truyen-release-requested
       - auth-image-published
       - auth-web-image-published
       - microfe-images-published
@@ -624,6 +625,144 @@ jobs:
             "/repos/${GITHUB_REPOSITORY}/dispatches" \
             -f event_type="gitops-promoted-ready" \
             -f "client_payload[app]=blue-xchange" \
+            -f "client_payload[component]=release" \
+            -f "client_payload[release]=$RELEASE" \
+            -f "client_payload[source_commit]=$SOURCE_HEAD_SHA" \
+            -f "client_payload[promotion_run_id]=$GITHUB_RUN_ID" \
+            -f "client_payload[promotion_run_attempt]=$GITHUB_RUN_ATTEMPT" \
+            -f 'client_payload[promotion_workflow_path]=.github/workflows/gitops-image-promotion.yml' \
+            -f "client_payload[promotion_head_sha]=$PROMOTION_HEAD_SHA"
+
+  promote-doc-truyen-digest:
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'doc-truyen-release-requested'
+    name: Promote Doc Truyen digest
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      IMAGE: ghcr.io/phanthienquoc/doc-truyen/app
+      OVERLAY: apps/doc-truyen/overlays/prod
+      RELEASE: ${{ github.event.client_payload.release }}
+      APP_DIGEST: ${{ github.event.client_payload.app_digest }}
+      SOURCE_HEAD_SHA: ${{ github.event.client_payload.source_head_sha }}
+    steps:
+      - name: Checkout infrastructure
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Validate exact Doc Truyen release dispatch payload schema
+        run: bash scripts/verify-doc-truyen-dispatch-payload.sh "$GITHUB_EVENT_PATH"
+
+      - name: Verify Doc Truyen publisher provenance
+        env:
+          SOURCE_RUN_ID: ${{ github.event.client_payload.source_run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}
+          DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.DOC_TRUYEN_SOURCE_READ_TOKEN }}
+        run: bash scripts/verify-doc-truyen-publisher-run.sh
+
+      - name: Install pinned kubectl for Doc Truyen manifest render
+        env:
+          KUBECTL_VERSION: v1.36.3
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) kubectl_arch=amd64 ;;
+            aarch64|arm64) kubectl_arch=arm64 ;;
+            *) echo "Unsupported runner architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSLo kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl"
+          curl -fsSLo kubectl.sha256 "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256"
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+          kubectl version --client=true
+
+      - name: Verify Doc Truyen GHCR access, tag-to-digest mapping and ARM64 manifest
+        env:
+          GHCR_USERNAME: ${{ vars.GHCR_USERNAME || github.repository_owner }}
+          GHCR_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          TARGET_APP=doc-truyen bash scripts/validate-ghcr-pull-access.sh
+          GHCR_IMAGE_REFERENCE="$IMAGE:$RELEASE" GHCR_EXPECTED_DIGEST="$APP_DIGEST" bash scripts/validate-ghcr-image-reference.sh
+          GHCR_IMAGE_REFERENCE="$IMAGE@$APP_DIGEST" bash scripts/validate-ghcr-image-reference.sh
+
+      - name: Update Doc Truyen production image digest
+        run: |
+          set -euo pipefail
+          file="$OVERLAY/kustomization.yaml"
+          test "$(grep -Ec '^  digest: sha256:[0-9a-f]{64}$' "$file")" = 1
+          sed -Ei "s/^  digest: sha256:[0-9a-f]{64}$/  digest: $APP_DIGEST/" "$file"
+          bash scripts/validate-doc-truyen-manifests.sh
+          kubectl kustomize "$OVERLAY" | grep -F "image: $IMAGE@$APP_DIGEST"
+          changed="$(git diff --name-only)"
+          [[ -z "$changed" || "$changed" == "$file" ]] || {
+            echo "::error::Doc Truyen promotion must change only $file."
+            exit 1
+          }
+
+      - name: Create Doc Truyen digest promotion PR
+        id: promotion
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1  # v8.1.1
+        with:
+          token: ${{ github.token }}
+          branch: automation/promote-doc-truyen-${{ github.event.client_payload.source_head_sha }}
+          delete-branch: true
+          title: 'chore: promote Doc Truyen digest ${{ github.event.client_payload.release }}'
+          commit-message: 'chore: promote Doc Truyen digest ${{ github.event.client_payload.release }}'
+          body: |
+            Automated Doc Truyen digest promotion.
+
+            - Release: ${{ github.event.client_payload.release }}
+            - App digest: ${{ github.event.client_payload.app_digest }}
+            - Publisher run: ${{ github.event.client_payload.source_run_id }}
+            - Source commit: ${{ github.event.client_payload.source_head_sha }}
+
+      - name: Validate exact Doc Truyen promotion PR head
+        id: validate-pr-checks
+        if: steps.promotion.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.promotion.outputs.pull-request-number }}
+          PR_HEAD_SHA: ${{ steps.promotion.outputs.pull-request-head-sha }}
+          PR_BRANCH: ${{ steps.promotion.outputs.pull-request-branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: bash scripts/validate-promotion-pr.sh
+
+      - name: Merge Doc Truyen digest promotion PR
+        if: steps.promotion.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.promotion.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.validate-pr-checks.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$HEAD_SHA" || { echo '::error::Verified Doc Truyen promotion PR head SHA is missing.'; exit 1; }
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+
+      - name: Trigger VPS reconciliation when Doc Truyen is enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROMOTION_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin master
+          git show "origin/master:$OVERLAY/kustomization.yaml" | grep -Fx "  digest: $APP_DIGEST" || {
+            echo "::error::Doc Truyen digest did not reach GitOps master."
+            exit 1
+          }
+          prod="$(git show origin/master:environments/prod/kustomization.yaml)"
+          if ! grep -Fxq -- "- ../../$OVERLAY" <<< "$prod"; then
+            echo "::notice::Doc Truyen digest is pinned, but its overlay is not enabled in environments/prod; nothing was deployed."
+            exit 0
+          fi
+          gh api --method POST -H "Accept: application/vnd.github+json" \
+            "/repos/${GITHUB_REPOSITORY}/dispatches" \
+            -f event_type="gitops-promoted-ready" \
+            -f "client_payload[app]=doc-truyen" \
             -f "client_payload[component]=release" \
             -f "client_payload[release]=$RELEASE" \
             -f "client_payload[source_commit]=$SOURCE_HEAD_SHA" \
