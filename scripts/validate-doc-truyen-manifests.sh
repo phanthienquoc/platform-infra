@@ -16,9 +16,7 @@ fail() {
 [[ "$(grep -c '^    type: Recreate$' <<< "$rendered")" == 2 ]] || fail "Every Doc Truyen workload must use Recreate."
 grep -A1 -- '- name: REQUIRE_AUTH$' <<< "$rendered" | grep -Fxq '          value: "1"' ||
   fail "The public app must require a login."
-for name in AUTH_URL ALLOW_EMAILS; do
-  grep -q -- "- name: $name\$" <<< "$rendered" || fail "The public app must sign in through MrCute ID with an allowlist ($name)."
-done
+grep -q -- '- name: AUTH_URL$' <<< "$rendered" || fail "The public app must sign in through MrCute ID."
 if grep -Eq '^kind: (HorizontalPodAutoscaler|Secret)$' <<< "$rendered"; then
   fail "Doc Truyen must not be autoscaled and must not contain Secret objects."
 fi

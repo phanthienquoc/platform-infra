@@ -309,22 +309,21 @@ jobs:
         # Only for its own scope, so a missing value never blocks the other applications.
         if: ${{ env.RECONCILE_MODE == 'apply' && env.PROVISION_CREDENTIALS == 'true' && steps.scope.outputs.target_app == 'doc-truyen' }}
         env:
-          DOC_TRUYEN_ALLOW_EMAILS: ${{ secrets.DOC_TRUYEN_ALLOW_EMAILS }}
           DOC_TRUYEN_WORKER_TOKEN: ${{ secrets.DOC_TRUYEN_WORKER_TOKEN }}
           DOC_TRUYEN_MONGO_URL: ${{ secrets.DOC_TRUYEN_MONGO_URL }}
         shell: bash
         run: |
           set -euo pipefail
           set +x
-          for name in DOC_TRUYEN_ALLOW_EMAILS DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL; do
+          for name in DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::Missing required production Environment Secret: $name"
               exit 1
             fi
           done
-          printf '%s\n%s\n%s\n' "$DOC_TRUYEN_ALLOW_EMAILS" "$DOC_TRUYEN_WORKER_TOKEN" "$DOC_TRUYEN_MONGO_URL" |
+          printf '%s\n%s\n' "$DOC_TRUYEN_WORKER_TOKEN" "$DOC_TRUYEN_MONGO_URL" |
             sudo /usr/local/sbin/platform-kubectl provision-doc-truyen-secret
-          unset DOC_TRUYEN_ALLOW_EMAILS DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL
+          unset DOC_TRUYEN_WORKER_TOKEN DOC_TRUYEN_MONGO_URL
 
       - name: Bootstrap GHCR pull credentials
         if: ${{ env.RECONCILE_MODE == 'apply' && env.PROVISION_CREDENTIALS == 'true' && steps.scope.outputs.target_app != 'keycloak' && steps.scope.outputs.target_app != 'auth-shutdown' }}

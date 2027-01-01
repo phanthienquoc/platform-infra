@@ -24,7 +24,8 @@ The node disk is shared and `local-path` does not enforce claim sizes. Audio tak
 
 `nghe` uses MrCute ID (`auth.mrcute.space`), the same accounts as TCE. The Auth service must run a release that
 registers the `doc-truyen` client; older ones answer "not registered". `nghe` receives only the identity, never a
-token that TCE accepts, and lets in only `DOC_TRUYEN_ALLOW_EMAILS`.
+token that TCE accepts. Registration at MrCute ID is open and every account gets in with full control, including
+deleting stories. To restrict it, set `ALLOW_EMAILS` (comma-separated) on `nghe`.
 
 ## Bring-up
 
@@ -33,8 +34,8 @@ Keep each step a separate PR:
 1. Merge the onboarding PR. It creates the namespace only and updates the runner policy to v18.
 2. Point DNS `doctruyen.mrcute.space` at the Traefik ingress. DNS is not managed here.
 3. Check that the PAT in `RUNNER_REGISTRATION_PAT` has `Actions: read` on the private `doc-truyen`. Promotion
-   uses it to verify the release run. Add three secrets to the `production` Environment (Settings, Environments):
-   `DOC_TRUYEN_ALLOW_EMAILS` (MrCute ID emails that may sign in), `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
+   uses it to verify the release run. Add two secrets to the `production` Environment (Settings, Environments):
+   `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
    `DOC_TRUYEN_MONGO_URL` (the `mongodb+srv://` string with its user; `readWrite` on `doc_truyen` is enough).
    The VPS address must be in the Atlas access list.
 4. Run `reconcile-vps` with `mode=apply`, `target_app=doc-truyen`, `provision_credentials=true`. It creates

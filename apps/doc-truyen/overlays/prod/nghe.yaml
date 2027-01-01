@@ -46,16 +46,11 @@ spec:
               value: "6"
             - name: TZ
               value: Asia/Ho_Chi_Minh
-            # Sign-in through MrCute ID, like TCE. Anyone can register there, so only ALLOW_EMAILS get in.
+            # Sign-in through MrCute ID, like TCE. Every account there gets in.
             - name: AUTH_URL
               value: https://auth.mrcute.space
             - name: AUTH_API
               value: http://microfe-auth.microfe-platform.svc.cluster.local
-            - name: ALLOW_EMAILS
-              valueFrom:
-                secretKeyRef:
-                  name: doc-truyen-secrets
-                  key: ALLOW_EMAILS
             - name: WORKER_TOKEN
               valueFrom:
                 secretKeyRef:
