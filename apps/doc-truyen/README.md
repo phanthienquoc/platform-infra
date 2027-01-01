@@ -24,8 +24,8 @@ The node disk is shared and `local-path` does not enforce claim sizes. Audio tak
 
 `nghe` uses MrCute ID (`auth.mrcute.space`), the same accounts as TCE. The Auth service must run a release that
 registers the `doc-truyen` client; older ones answer "not registered". `nghe` receives only the identity, never a
-token that TCE accepts. Registration at MrCute ID is open and every account gets in with full control, including
-deleting stories. To restrict it, set `ALLOW_EMAILS` (comma-separated) on `nghe`.
+token that TCE accepts. Registration at MrCute ID is open and every account may listen. Only accounts with the
+`ADMIN` role there can add or delete stories and change settings. To restrict listening too, set `ALLOW_EMAILS` (comma-separated) on `nghe`.
 
 ## Bring-up
 
