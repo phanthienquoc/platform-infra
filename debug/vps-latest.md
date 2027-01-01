@@ -1,6 +1,6 @@
 # VPS inspection
 
-Generated: 2027-01-01T18:05:41+00:00
+Generated: 2027-01-01T21:01:00+00:00
 
 ## Host
 Linux chat-20260107-1525 6.8.0-1049-oracle #50~22.04.1-Ubuntu SMP Mon Apr  6 05:34:28 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
@@ -11,14 +11,14 @@ hostname: chat-20260107-1525
 ## Resources
 4
                total        used        free      shared  buff/cache   available
-Mem:            23Gi       3.7Gi       1.3Gi        78Mi        18Gi        19Gi
+Mem:            23Gi       4.4Gi       679Mi       124Mi        18Gi        18Gi
 Swap:             0B          0B          0B
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   35G   11G  76% /
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        45G   35G   11G  76% /
 disk_pressure: normal (76%)
- 18:05:41 up 245 days,  3:56,  1 user,  load average: 0.03, 0.09, 0.15
+ 21:01:00 up 245 days,  6:51,  1 user,  load average: 0.68, 0.44, 0.32
 
 ### Top disk consumers (best-effort, runner-readable paths)
 4.0K	/var/lib/docker
@@ -34,7 +34,7 @@ disk_pressure: normal (76%)
 80K	/var/log/containers
 80K	/var/log/unified-monitoring-agent
 168K	/var/log/apt
-20M	/var/log/oracle-cloud-agent
+21M	/var/log/oracle-cloud-agent
 236M	/var/lib/rancher/k3s
 236M	/var/lib/rancher/k3s/data
 3.1G	/var/log/journal
@@ -42,16 +42,16 @@ disk_pressure: normal (76%)
 826067 /opt/actions-runner/bin/Runner.Listener run --startuptype service
 ● actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service - GitHub Actions Runner (phanthienquoc-platform-infra.platform-k3s-01)
      Loaded: loaded (/etc/systemd/system/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service; enabled; vendor preset: enabled)
-     Active: active (running) since Fri 2027-01-01 17:37:10 UTC; 28min ago
+     Active: active (running) since Fri 2027-01-01 17:37:10 UTC; 3h 23min ago
    Main PID: 826057 (runsvc.sh)
-      Tasks: 59 (limit: 28686)
-     Memory: 617.0M
-        CPU: 7.959s
+      Tasks: 57 (limit: 28686)
+     Memory: 630.5M
+        CPU: 59.464s
      CGroup: /system.slice/actions.runner.phanthienquoc-platform-infra.platform-k3s-01.service
              ├─ 826057 /bin/bash /opt/actions-runner/runsvc.sh
              ├─ 826060 ./externals/node24/bin/node ./bin/RunnerService.js
              ├─ 826067 /opt/actions-runner/bin/Runner.Listener run --startuptype service
-             ├─ 846768 /opt/actions-runner/bin.2.338.2/Runner.Worker spawnclient 148 151
+             ├─ 976936 /opt/actions-runner/bin.2.338.2/Runner.Worker spawnclient 154 157
 runner_service: active
 runner_service_enabled: enabled
 runner_policy: platform-kubectl policy: rollout-status-v18-doc-truyen
@@ -145,16 +145,16 @@ cert-manager-cainjector-b644b66f7-l8jdq   1/1     Running   1 (129d ago)   129d 
 cert-manager-webhook-76d97df888-wwq49     1/1     Running   0              129d   10.42.0.99    tce-k3s-01   <none>           <none>
 -- namespace microfe-platform --
 NAME                                READY   STATUS    RESTARTS   AGE    IP            NODE         NOMINATED NODE   READINESS GATES
-microfe-auth-ff6c8f74f-8twxs        1/1     Running   0          43h    10.42.0.105   tce-k3s-01   <none>           <none>
-microfe-auth-web-8465b48fc7-llr8j   1/1     Running   0          2d6h   10.42.0.92    tce-k3s-01   <none>           <none>
+microfe-auth-ff6c8f74f-8twxs        1/1     Running   0          46h    10.42.0.105   tce-k3s-01   <none>           <none>
+microfe-auth-web-8465b48fc7-llr8j   1/1     Running   0          2d9h   10.42.0.92    tce-k3s-01   <none>           <none>
 microfe-shell-7b44b44dfb-ln4sw      1/1     Running   0          61d    10.42.0.153   tce-k3s-01   <none>           <none>
 microfe-ws-5bc979dd77-txd28         1/1     Running   0          61d    10.42.0.152   tce-k3s-01   <none>           <none>
 mrcute-intro-6fd77b5495-tf6xj       1/1     Running   0          35d    10.42.0.213   tce-k3s-01   <none>           <none>
 nats-7bc8d9f768-q682m               1/1     Running   0          84d    10.42.0.178   tce-k3s-01   <none>           <none>
 -- namespace tce-prod --
 NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
-tce-frontend-979486c75-jdbpf   1/1     Running   0          37h   10.42.0.130   tce-k3s-01   <none>           <none>
-tce-service-5d9c9958cd-xkrq7   1/1     Running   0          37h   10.42.0.131   tce-k3s-01   <none>           <none>
+tce-frontend-979486c75-jdbpf   1/1     Running   0          40h   10.42.0.130   tce-k3s-01   <none>           <none>
+tce-service-5d9c9958cd-xkrq7   1/1     Running   0          40h   10.42.0.131   tce-k3s-01   <none>           <none>
 -- namespace k3s-debug --
 
 ### Pod imageID evidence
@@ -212,7 +212,7 @@ pvc-9aed95ca-8365-46a4-a06a-d8f26d600456   1Gi        RWO            Delete     
 
 ### TCE service diagnostics (last 2h; redacted)
 NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE         NOMINATED NODE   READINESS GATES
-tce-service-5d9c9958cd-xkrq7   1/1     Running   0          37h   10.42.0.131   tce-k3s-01   <none>           <none>
+tce-service-5d9c9958cd-xkrq7   1/1     Running   0          40h   10.42.0.131   tce-k3s-01   <none>           <none>
 
 ### CRI image inventory
 Images used by active platform namespaces (repo tags, repo digests, image ID, pinned, size bytes):
@@ -300,5 +300,5 @@ keycloak   0/0     0            0           77d   keycloak     quay.io/keycloak/
 Keycloak logs skipped: deployment is intentionally scaled to zero.
 
 ### Public OIDC probes (status and latency only)
-https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.135606s remote_ip=132.226.175.206
-https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.047516s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/master/.well-known/openid-configuration http_code=503 time_total=0.082688s remote_ip=132.226.175.206
+https://sso.mrcute.space/realms/mrcute/.well-known/openid-configuration http_code=503 time_total=0.048670s remote_ip=132.226.175.206
