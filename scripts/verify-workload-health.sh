@@ -11,11 +11,21 @@ if grep -Fxq -- '- ../../apps/blue-xchange/overlays/prod' \
   blue_enabled=true
 fi
 
+# Doc Truyen is onboarded in stages and has no workload until its overlay is enabled.
+doc_truyen_enabled=false
+if grep -Fxq -- '- ../../apps/doc-truyen/overlays/prod' \
+  "$(dirname "${BASH_SOURCE[0]}")/../environments/prod/kustomization.yaml"; then
+  doc_truyen_enabled=true
+fi
+
 case "$TARGET_APP" in
   all)
     namespaces=(tce-prod microfe-platform iot-prod)
     if [[ "$blue_enabled" == true ]]; then
       namespaces+=(blue-prod)
+    fi
+    if [[ "$doc_truyen_enabled" == true ]]; then
+      namespaces+=(doc-truyen-prod)
     fi
     ;;
   blue-xchange)
@@ -27,6 +37,16 @@ case "$TARGET_APP" in
       exit 0
     fi
     namespaces=(blue-prod)
+    ;;
+  doc-truyen)
+    if [[ "$doc_truyen_enabled" != true ]]; then
+      echo "::notice::Doc Truyen is not enabled in environments/prod yet; no live workload health is asserted."
+      if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+        printf 'health_state=maintenance\nactive_scopes=0\nmaintenance_scopes=1\n' >> "$GITHUB_OUTPUT"
+      fi
+      exit 0
+    fi
+    namespaces=(doc-truyen-prod)
     ;;
   tce-dashboard)
     namespaces=(tce-prod)

@@ -131,6 +131,7 @@ if "PROVISION_CREDENTIALS: ${{ github.event_name == 'workflow_dispatch' && input
     fail("Credential provisioning must be authorized only by the explicit manual input.")
 for step_name in (
     "Provision Auth runtime Secret from platform-infra Environment",
+    "Provision Doc Truyen runtime Secret from platform-infra Environment",
     "Bootstrap GHCR pull credentials",
     "Provision Keycloak runtime Secret",
 ):
@@ -158,7 +159,7 @@ run_diff_block = reconcile_script.split("run_diff() {", 1)[1].split("\n}\n\ncase
 if re.search(r"(?m)^\s*(?:run_kubectl|sudo).*\b(?:apply|create)\b", run_diff_block):
     fail("reconcile-vps.sh run_diff must not create or apply Kubernetes resources.")
 for required in (
-    "required_namespaces=(k3s-debug microfe-platform tce-prod iot-prod blue-prod)",
+    "required_namespaces=(k3s-debug microfe-platform tce-prod iot-prod blue-prod doc-truyen-prod)",
     "grep -Eqi 'NotFound|not found'",
     "return 2",
     "Read-only plan reports namespace drift",
@@ -233,8 +234,8 @@ for required in (
     if required not in health_test:
         fail(f"Workload health regression tests are missing state assertion: {required}")
 
-job_names = ("deploy-auth-service", "deploy-microfe", "deploy-keycloak", "deploy-tce-dashboard", "deploy-blue-xchange", "deployment-lane-summary", "notify-recovery-controller")
-for job in ("deploy-auth-service", "deploy-microfe", "deploy-tce-dashboard", "deploy-blue-xchange", "deploy-keycloak"):
+job_names = ("deploy-auth-service", "deploy-microfe", "deploy-keycloak", "deploy-tce-dashboard", "deploy-blue-xchange", "deploy-doc-truyen", "deployment-lane-summary", "notify-recovery-controller")
+for job in ("deploy-auth-service", "deploy-microfe", "deploy-tce-dashboard", "deploy-blue-xchange", "deploy-doc-truyen", "deploy-keycloak"):
     marker = f"  {job}:\n"
     if reconcile.count(marker) != 1:
         fail(f"Expected exactly one {job} deployment job.")
@@ -264,6 +265,7 @@ for required in (
     'check_lane microfe "$MICROFE_RESULT" "$MICROFE_HEALTH_STATE"',
     'check_lane tce-dashboard "$TCE_RESULT" "$TCE_HEALTH_STATE"',
     'check_lane blue-xchange "$BLUE_RESULT" "$BLUE_HEALTH_STATE"',
+    'check_lane doc-truyen "$DOC_TRUYEN_RESULT" "$DOC_TRUYEN_HEALTH_STATE"',
     'check_lane keycloak "$KEYCLOAK_RESULT" "$KEYCLOAK_HEALTH_STATE"',
     "intentional zero-replica maintenance",
     "partial-maintenance",
@@ -276,10 +278,10 @@ if 'Deployment lane $app succeeded.' in summary:
 
 if "Checkout is not clean; refusing to use persistent self-hosted workspace." not in reconcile:
     fail("The primary reconcile job must reject a dirty self-hosted checkout before using it.")
-if reconcile.count("name: Verify clean runner worktree") != 5:
+if reconcile.count("name: Verify clean runner worktree") != 6:
     fail("Every application lane checkout must reject pre-existing self-hosted worktree changes.")
-if reconcile.count("name: Verify runner worktree remains clean") != 6:
-    fail("The reconcile job and all five application lanes must verify their worktrees remain clean.")
+if reconcile.count("name: Verify runner worktree remains clean") != 7:
+    fail("The reconcile job and all six application lanes must verify their worktrees remain clean.")
 
 # The promotion workflow defaults to read-only. Grant write scopes only to the
 # jobs that create/merge GitOps PRs or emit the final repository_dispatch.
@@ -315,7 +317,7 @@ coordinator_permissions = re.search(
 if coordinator_permissions is None or coordinator_permissions.group("body").strip() != "contents: write":
     fail("The TCE release coordinator may write repository dispatches but must not receive Actions or pull-request write scopes.")
 
-for job_name in ("promote-microfe-digests", "promote-tce-digests", "promote-blue-digest", "promote"):
+for job_name in ("promote-microfe-digests", "promote-tce-digests", "promote-blue-digest", "promote-doc-truyen-digest", "promote"):
     job = promotion_job_block(job_name)
     permissions = re.search(
         r"(?ms)^    permissions:\n(?P<body>(?:^      [a-z-]+: [a-z]+\n)+)",
@@ -346,8 +348,8 @@ create_pull_request_pin = "peter-evans/create-pull-request@5f6978faf089d4d20b00c
 legacy_create_pull_request_pin = "peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676"
 if inspection.count(create_pull_request_pin) != 1:
     fail("VPS inspection PR creation must use peter-evans/create-pull-request v8.1.1 pinned to its immutable Node24 commit.")
-if promotion.count(create_pull_request_pin) != 4:
-    fail("All four GitOps promotion PR creation paths must use peter-evans/create-pull-request v8.1.1 pinned to its immutable Node24 commit.")
+if promotion.count(create_pull_request_pin) != 5:
+    fail("All five GitOps promotion PR creation paths must use peter-evans/create-pull-request v8.1.1 pinned to its immutable Node24 commit.")
 if legacy_create_pull_request_pin in inspection or legacy_create_pull_request_pin in promotion:
     fail("A legacy Node20 peter-evans/create-pull-request pin remains in a production workflow.")
 
@@ -777,6 +779,8 @@ for required in (
     "tce-dashboard/(web|service)",
     "blue-xchange/worker",
     "bash scripts/validate-blue-manifests.sh",
+    "doc-truyen/app",
+    "bash scripts/validate-doc-truyen-manifests.sh",
     "auth-service/auth",
     "microfe-(auth|shell|ws)",
 ):
@@ -873,8 +877,8 @@ if "`PLATFORM_INFRA_AUTOMATION_TOKEN`" in credentials_key:
     fail("credentials-key.md must not list the retired GitOps automation PAT.")
 
 # The generic promotion receiver is Auth-only; TCE and MicroFE use dedicated jobs.
-if promotion.count("          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}") != 4:
-    fail("TCE, Blue and MicroFE promotion jobs must receive the source Actions run attempt.")
+if promotion.count("          SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}") != 5:
+    fail("TCE, Blue, Doc Truyen and MicroFE promotion jobs must receive the source Actions run attempt.")
 if "- auth-image-published" not in promotion:
     fail("GitOps promotion must consume the Auth immutable-digest event.")
 if "stockdividend-images-published" in promotion or "media-images-published" in promotion:
@@ -1083,10 +1087,23 @@ if tce_provenance.count("curl ") != 2 or tce_provenance.count("https://") != 1:
     fail("TCE source-run verification must not send its credential to any other endpoint.")
 tce_source_token = "TCE_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}"
 tce_provenance_step = tce_promotion.split("- name: Verify TCE release payload and publisher provenance", 1)[1].split("\n      - name:", 1)[0]
-if tce_source_token not in tce_provenance_step or promotion.count("RUNNER_REGISTRATION_PAT") != 1:
+if tce_source_token not in tce_provenance_step or tce_promotion.count("RUNNER_REGISTRATION_PAT") != 1:
     fail("Only the TCE provenance step may receive the TCE source-run credential.")
 if "scripts/tests/verify-tce-publisher-run.test.sh" not in (ROOT / ".github" / "workflows" / "validate-github-actions.yml").read_text(encoding="utf-8"):
     fail("TCE source-run provenance regression tests must run in validate-github-actions.")
+
+# doc-truyen is private too. Its provenance step reuses the TCE credential, with the same limits.
+doc_truyen_provenance = (ROOT / "scripts" / "verify-doc-truyen-publisher-run.sh").read_text(encoding="utf-8")
+if doc_truyen_provenance.count("Authorization: Bearer $DOC_TRUYEN_SOURCE_READ_TOKEN") != 1 or doc_truyen_provenance.count("Authorization") != 1:
+    fail("Doc Truyen source-run verification must authenticate its requests in exactly one place.")
+if doc_truyen_provenance.count("curl ") != 1 or doc_truyen_provenance.count("https://") != 1:
+    fail("Doc Truyen source-run verification must not send its credential to any other endpoint.")
+doc_truyen_step = promotion.split("- name: Verify Doc Truyen publisher provenance", 1)[1].split("\n      - name:", 1)[0]
+if (
+    "DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}" not in doc_truyen_step
+    or promotion.count("RUNNER_REGISTRATION_PAT") != 2
+):
+    fail("Only the TCE and Doc Truyen provenance steps may receive the source-run credential.")
 
 tce_provenance_tests = (ROOT / "scripts" / "tests" / "verify-tce-publisher-run.test.sh").read_text(encoding="utf-8")
 for required in (
@@ -1315,7 +1332,7 @@ for job_name in ("promote-microfe-digests", "promote"):
     block = "\n".join(promotion_lines[start:end])
     if "    environment: production" not in block:
         fail(f"{job_name} must bind the production Environment to read GHCR_READ_TOKEN.")
-for namespace in ("microfe-platform", "tce-prod", "blue-prod"):
+for namespace in ("microfe-platform", "tce-prod", "blue-prod", "doc-truyen-prod"):
     if namespace not in bootstrap_script.split("ghcr_namespaces=(", 1)[-1].split(")", 1)[0]:
         fail(f"GHCR pull reconciliation is missing production namespace: {namespace}")
 if 'patch deployment "$deployment"' not in bootstrap_script or 'imagePullSecrets' not in bootstrap_script:
@@ -1356,27 +1373,27 @@ for retired_repository in ("phanthienquoc/stockdividend", "phanthienquoc/media-g
 
 
 # Auth shutdown must be an isolated, allowlisted maintenance operation.
-if "rollout-status-v17-blue-worker" not in bootstrap_script:
+if "rollout-status-v18-doc-truyen" not in bootstrap_script:
     fail("Runner bootstrap must publish the versioned scoped image-pull restart policy.")
 if '  scale)' not in bootstrap_script or 'scale deployment/microfe-auth deployment/keycloak --replicas=0 -n microfe-platform' not in bootstrap_script:
     fail("Runner bootstrap must allow only the exact Auth/Keycloak scale-to-zero command.")
 
-if "rollout-status-v17-blue-worker" not in reconcile:
-    fail("Production reconciliation must require the current v17 runner policy.")
+if "rollout-status-v18-doc-truyen" not in reconcile:
+    fail("Production reconciliation must require the current v18 runner policy.")
 
 # Keep operator-facing diagnostics aligned with the enforced runner policy version.
 for required in (
-    "Runner policy v17 (Blue worker rollout) is ready.",
-    "Waiting for runner bootstrap policy v17",
-    "Runner policy is not updated to Blue worker policy v17",
+    "Runner policy v18 (Doc Truyen rollout) is ready.",
+    "Waiting for runner bootstrap policy v18",
+    "Runner policy is not updated to Doc Truyen policy v18",
 ):
     if required not in reconcile:
         fail(f"Reconciliation diagnostics are missing the current v14 policy label: {required}")
 if "runner bootstrap policy v13" in reconcile or "image-pull restart v13" in reconcile:
-    fail("Reconciliation diagnostics must not report the retired v13 runner policy after v17 is required.")
+    fail("Reconciliation diagnostics must not report the retired v13 runner policy after v18 is required.")
 auth_provision = read("provision-auth-runtime-secret.yml")
-if "rollout-status-v17-blue-worker" not in auth_provision:
-    fail("Standalone Auth secret provisioning must accept the current v17 runner policy.")
+if "rollout-status-v18-doc-truyen" not in auth_provision:
+    fail("Standalone Auth secret provisioning must accept the current v18 runner policy.")
 
 restart_step = reconcile.split("- name: Restart target workloads blocked on image pulls", 1)[1].split(
     "- name: Validate TCE release pairing", 1
@@ -1408,7 +1425,7 @@ for required in (
     if required not in restart_block:
         fail(f"Runner image-pull recovery is missing permanent/transient error handling: {required}")
 for required_target in (
-    "microfe)","auth-service)","tce-dashboard)","blue-xchange)","all)",
+    "microfe)","auth-service)","tce-dashboard)","blue-xchange)","doc-truyen)","all)",
 ):
     if required_target not in restart_block:
         fail(f"Runner image-pull recovery is missing an explicit target mapping: {required_target}")
@@ -1432,8 +1449,8 @@ auth_service_config = (ROOT / "platform" / "auth-service" / "configmap.yaml").re
 network_boundaries = (ROOT / "scripts" / "validate-network-boundaries.sh").read_text(encoding="utf-8")
 keycloak_ci = read("keycloak-ci.yml")
 cert_manager_fetch = (ROOT / "scripts" / "prepare-cert-manager-manifest.sh").read_text(encoding="utf-8")
-if "Expected exactly 4 production Ingress resources" not in network_boundaries:
-    fail("Network-boundary validation must expect TCE, MicroFE, the mrcute root intro, and the ESP32 OTA Ingress resources.")
+if "expected_ingresses=4\n" not in network_boundaries or network_boundaries.count("expected_ingresses=") != 2:
+    fail("Network-boundary validation must expect TCE, MicroFE, the mrcute root intro, and the ESP32 OTA Ingress resources, plus Doc Truyen once enabled.")
 if "GH_TOKEN: ${{ github.token }}" not in keycloak_ci:
     fail("Keycloak CI must provide the read-only GitHub token for the pinned cert-manager release asset.")
 if 'curl_args+=(--header "Authorization: Bearer ${GH_TOKEN}")' in cert_manager_fetch:

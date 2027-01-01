@@ -73,6 +73,12 @@ def validate_diff(diff: str) -> tuple[list[str], int]:
             if field != "digest" or not DIGEST.fullmatch(scalar(value)):
                 errors.append(f"{path}: Blue image must be pinned by sha256 digest, got {line!r}")
 
+        if path.startswith("apps/doc-truyen/") and line.startswith(("newTag:", "digest:")):
+            field, value = line.split(":", 1)
+            inspected += 1
+            if field != "digest" or not DIGEST.fullmatch(scalar(value)):
+                errors.append(f"{path}: Doc Truyen image must be pinned by sha256 digest, got {line!r}")
+
         if path.startswith("platform/microfe/"):
             if line.startswith("newTag:"):
                 tag = scalar(line.split(":", 1)[1])
@@ -154,6 +160,16 @@ def self_test() -> None:
             False,
         ),
         (
+            "valid Doc Truyen digest promotion",
+            f"+++ b/apps/doc-truyen/overlays/prod/kustomization.yaml\n+  digest: {digest}\n",
+            True,
+        ),
+        (
+            "invalid Doc Truyen tag promotion",
+            f"+++ b/apps/doc-truyen/overlays/prod/kustomization.yaml\n+  newTag: prod-v0.1.0-{sha}\n",
+            False,
+        ),
+        (
             "valid MicroFE digest promotion",
             f"+++ b/platform/microfe/kustomization.yaml\n+  digest: {digest}\n",
             True,
@@ -223,6 +239,7 @@ def main(argv: list[str]) -> int:
             "--",
             "apps/tce-dashboard",
             "apps/blue-xchange",
+            "apps/doc-truyen",
             "platform/microfe",
         ],
         check=False,
@@ -240,7 +257,7 @@ def main(argv: list[str]) -> int:
         return 1
 
     print(
-        f"Validated {inspected} changed TCE/Blue/MicroFE image reference(s); "
+        f"Validated {inspected} changed TCE/Blue/Doc Truyen/MicroFE image reference(s); "
         "no abbreviated, mutable, or placeholder references were introduced."
     )
     return 0

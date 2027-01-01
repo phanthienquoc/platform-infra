@@ -90,6 +90,13 @@ def validate(event: dict, promotion_run: dict, promotion_jobs: dict) -> None:
                 f"{app} release must be a prod-v<semver>-<full-source-SHA> tag bound to source_commit.")
         require(promotion_run.get("event") == "repository_dispatch",
                 "Blue promotion must originate from a repository_dispatch run.")
+    elif app == "doc-truyen":
+        require(component == "release", f"Unsupported component for {app}: {component!r}.")
+        match = PROD_RELEASE.fullmatch(release if isinstance(release, str) else "")
+        require(match is not None and match.group(1) == source_commit,
+                f"{app} release must be a prod-v<semver>-<full-source-SHA> tag bound to source_commit.")
+        require(promotion_run.get("event") == "repository_dispatch",
+                "Doc Truyen promotion must originate from a repository_dispatch run.")
     elif app == "microfe":
         require(component == "release", "MicroFE GitOps-ready component must be release.")
         match = MICROFE_RELEASE.fullmatch(release if isinstance(release, str) else "")
@@ -139,6 +146,8 @@ def validate(event: dict, promotion_run: dict, promotion_jobs: dict) -> None:
         require_unique_successful_job(jobs, "Coordinate TCE release")
     elif app == "blue-xchange":
         require_unique_successful_job(jobs, "Promote Blue worker digest")
+    elif app == "doc-truyen":
+        require_unique_successful_job(jobs, "Promote Doc Truyen digest")
     elif app == "auth-service" and component == "web":
         require_unique_successful_job(jobs, "Promote Auth Web immutable image digest")
     else:
@@ -180,6 +189,8 @@ def self_test() -> None:
             ]
         elif app == "blue-xchange":
             jobs = [{"name": "Promote Blue worker digest", "status": "completed", "conclusion": "success"}]
+        elif app == "doc-truyen":
+            jobs = [{"name": "Promote Doc Truyen digest", "status": "completed", "conclusion": "success"}]
         elif app == "auth-service" and component == "web":
             jobs = [{"name": "Promote Auth Web immutable image digest", "status": "completed", "conclusion": "success"}]
         else:
@@ -193,6 +204,7 @@ def self_test() -> None:
         case("tce-dashboard", "release", f"prod-v2.0.1-{source}"),
         case("microfe", "release", f"microfe-{source[:7]}"),
         case("blue-xchange", "release", f"prod-v0.1.0-{source}"),
+        case("doc-truyen", "release", f"prod-v0.1.0-{source}"),
     ]
     for event, run, jobs in positive:
         validate(event, run, jobs)
@@ -208,6 +220,12 @@ def self_test() -> None:
     negative.append(case("blue-xchange", "release", f"prod-v0.1.0-{'c' * 40}"))
     negative.append(case("blue-xchange", "release", f"prod-v0.1.0-{source}", "workflow_dispatch"))
     event, run, jobs = case("blue-xchange", "release", f"prod-v0.1.0-{source}")
+    jobs["jobs"] = []
+    negative.append((event, run, jobs))
+    negative.append(case("doc-truyen", "worker", f"prod-v0.1.0-{source}"))
+    negative.append(case("doc-truyen", "release", f"prod-v0.1.0-{'c' * 40}"))
+    negative.append(case("doc-truyen", "release", f"prod-v0.1.0-{source}", "workflow_dispatch"))
+    event, run, jobs = case("doc-truyen", "release", f"prod-v0.1.0-{source}")
     jobs["jobs"] = []
     negative.append((event, run, jobs))
     event, run, jobs = case("microfe", "release", "microfe-fffffff")

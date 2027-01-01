@@ -1,0 +1,11 @@
+# local-path deletes the data with the claim: deleting this PVC or the namespace loses the audio.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: doc-truyen-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

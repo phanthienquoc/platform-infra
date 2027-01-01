@@ -24,7 +24,7 @@ if [ "$TARGET_APP" = "keycloak" ]; then
 fi
 
 case "$TARGET_APP" in
-  all|auth-service|tce-dashboard|microfe|blue-xchange) ;;
+  all|auth-service|tce-dashboard|microfe|blue-xchange|doc-truyen) ;;
   *)
     echo "::error::Unsupported deployment scope for GHCR pull-access preflight: $TARGET_APP" >&2
     exit 1
@@ -55,9 +55,18 @@ for package in "${all_packages[@]}"; do
         ! grep -Fxq -- '- ../../apps/blue-xchange/overlays/prod' environments/prod/kustomization.yaml; then
         include=0
       fi
+      # Before its first release Doc Truyen has no package and is not deployed, so it
+      # must not block reconciliation of the other applications.
+      if [[ "$package" == phanthienquoc/doc-truyen/* ]] &&
+        ! grep -Fxq -- '- ../../apps/doc-truyen/overlays/prod' environments/prod/kustomization.yaml; then
+        include=0
+      fi
       ;;
     blue-xchange)
       [[ "$package" == phanthienquoc/blue-xchange/* ]] && include=1
+      ;;
+    doc-truyen)
+      [[ "$package" == phanthienquoc/doc-truyen/* ]] && include=1
       ;;
     auth-service)
       [[ "$package" == phanthienquoc/auth-service/* ]] && include=1
