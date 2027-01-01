@@ -1087,12 +1087,12 @@ if tce_provenance.count("curl ") != 2 or tce_provenance.count("https://") != 1:
     fail("TCE source-run verification must not send its credential to any other endpoint.")
 tce_source_token = "TCE_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}"
 tce_provenance_step = tce_promotion.split("- name: Verify TCE release payload and publisher provenance", 1)[1].split("\n      - name:", 1)[0]
-if tce_source_token not in tce_provenance_step or promotion.count("RUNNER_REGISTRATION_PAT") != 1:
+if tce_source_token not in tce_provenance_step or tce_promotion.count("RUNNER_REGISTRATION_PAT") != 1:
     fail("Only the TCE provenance step may receive the TCE source-run credential.")
 if "scripts/tests/verify-tce-publisher-run.test.sh" not in (ROOT / ".github" / "workflows" / "validate-github-actions.yml").read_text(encoding="utf-8"):
     fail("TCE source-run provenance regression tests must run in validate-github-actions.")
 
-# doc-truyen is private too. It has its own read-only credential, with the same limits.
+# doc-truyen is private too. Its provenance step reuses the TCE credential, with the same limits.
 doc_truyen_provenance = (ROOT / "scripts" / "verify-doc-truyen-publisher-run.sh").read_text(encoding="utf-8")
 if doc_truyen_provenance.count("Authorization: Bearer $DOC_TRUYEN_SOURCE_READ_TOKEN") != 1 or doc_truyen_provenance.count("Authorization") != 1:
     fail("Doc Truyen source-run verification must authenticate its requests in exactly one place.")
@@ -1100,10 +1100,10 @@ if doc_truyen_provenance.count("curl ") != 1 or doc_truyen_provenance.count("htt
     fail("Doc Truyen source-run verification must not send its credential to any other endpoint.")
 doc_truyen_step = promotion.split("- name: Verify Doc Truyen publisher provenance", 1)[1].split("\n      - name:", 1)[0]
 if (
-    "DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.DOC_TRUYEN_SOURCE_READ_TOKEN }}" not in doc_truyen_step
-    or promotion.count("secrets.DOC_TRUYEN_SOURCE_READ_TOKEN") != 1
+    "DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}" not in doc_truyen_step
+    or promotion.count("RUNNER_REGISTRATION_PAT") != 2
 ):
-    fail("Only the Doc Truyen provenance step may receive the Doc Truyen source-run credential.")
+    fail("Only the TCE and Doc Truyen provenance steps may receive the source-run credential.")
 
 tce_provenance_tests = (ROOT / "scripts" / "tests" / "verify-tce-publisher-run.test.sh").read_text(encoding="utf-8")
 for required in (

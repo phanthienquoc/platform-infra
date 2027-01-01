@@ -26,8 +26,8 @@ Keep each step a separate PR:
 
 1. Merge the onboarding PR. It creates the namespace only and updates the runner policy to v18.
 2. Point DNS `truyen.mrcute.space` at the Traefik ingress. DNS is not managed here.
-3. Add four secrets to the `production` Environment of this repository (Settings, Environments):
-   `DOC_TRUYEN_SOURCE_READ_TOKEN` (fine-grained PAT, `Actions: read` on the private `doc-truyen` only),
+3. Check that the PAT in `RUNNER_REGISTRATION_PAT` has `Actions: read` on the private `doc-truyen`. Promotion
+   uses it to verify the release run. Add three secrets to the `production` Environment (Settings, Environments):
    `DOC_TRUYEN_APP_PASSWORD` (10+ characters), `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
    `DOC_TRUYEN_MONGO_URL` (the `mongodb+srv://` string with its user; `readWrite` on `doc_truyen` is enough).
    The VPS address must be in the Atlas access list.

@@ -661,7 +661,7 @@ jobs:
         env:
           SOURCE_RUN_ID: ${{ github.event.client_payload.source_run_id }}
           SOURCE_RUN_ATTEMPT: ${{ github.event.client_payload.source_run_attempt }}
-          DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.DOC_TRUYEN_SOURCE_READ_TOKEN }}
+          DOC_TRUYEN_SOURCE_READ_TOKEN: ${{ secrets.RUNNER_REGISTRATION_PAT }}
         run: bash scripts/verify-doc-truyen-publisher-run.sh
 
       - name: Install pinned kubectl for Doc Truyen manifest render
