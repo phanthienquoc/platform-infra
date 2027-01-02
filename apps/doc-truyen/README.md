@@ -34,10 +34,11 @@ Keep each step a separate PR:
 1. Merge the onboarding PR. It creates the namespace only and updates the runner policy to v18.
 2. Point DNS `doctruyen.mrcute.space` at the Traefik ingress. DNS is not managed here.
 3. Check that the PAT in `RUNNER_REGISTRATION_PAT` has `Actions: read` on the private `doc-truyen`. Promotion
-   uses it to verify the release run. Add two secrets to the `production` Environment (Settings, Environments):
-   `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters) and
+   uses it to verify the release run. Two secrets in the `production` Environment (Settings, Environments) are
+   optional and can be added later:
+   `DOC_TRUYEN_WORKER_TOKEN` (24+ random characters; if missing, one is generated on the VPS and kept) and
    `DOC_TRUYEN_MONGO_URL` (the `mongodb+srv://` string with its user; `readWrite` on `doc_truyen` is enough).
-   The VPS address must be in the Atlas access list.
+   With MongoDB, the VPS address must be in the Atlas access list.
 4. Run `reconcile-vps` with `mode=apply`, `target_app=doc-truyen`, `provision_credentials=true`. It creates
    `ghcr-pull` and `doc-truyen-secrets` in the namespace. Run it again after changing a value, then restart `nghe`.
 5. In `doc-truyen`, add the repository secret `PLATFORM_INFRA_TOKEN` (`Contents: write` and `Actions: read` on
@@ -46,7 +47,9 @@ Keep each step a separate PR:
    failed promotion job. It pins the first real digest.
 6. Add `- ../../apps/doc-truyen/overlays/prod` to `environments/prod/kustomization.yaml`, and keep the
    namespace line. This creates the volume and deploys the app.
-7. On the PC, start the voice worker with `SERVER=https://doctruyen.mrcute.space` and the same `WORKER_TOKEN`.
+7. For the voice worker on the PC, set `DOC_TRUYEN_WORKER_TOKEN`, repeat step 4, restart `nghe` and `tai-chu`, and start
+   the worker with `SERVER=https://doctruyen.mrcute.space` and the same `WORKER_TOKEN`. Changing the token makes keys saved
+   in the app's settings unreadable, so enter those again.
 
 ## Rollback
 
