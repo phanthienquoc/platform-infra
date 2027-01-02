@@ -10,4 +10,4 @@ images:
 # Written by the promotion workflow. The all-zero digest means "never released";
 # CI rejects enabling this overlay in environments/prod while it is still there.
 - name: ghcr.io/phanthienquoc/doc-truyen/app
-  digest: sha256:5be3fd0cac96a653eb6b6804bc135d1a9a39e5ed7a171653cf0ddaaf93ad837e
+  digest: sha256:6ec4da386a1353f5c27d5f33caeed5aa2441ee9fa9718cb312b6a0210c3092ba
