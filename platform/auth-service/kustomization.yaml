@@ -7,7 +7,7 @@ resources:
 images:
 - name: ghcr.io/phanthienquoc/auth-service/auth
   newName: ghcr.io/phanthienquoc/auth-service/auth
-  digest: sha256:5c7e557dada50e2d606e56c7febdd4687da71aa3aa281975fbdac14a0a4573a9
+  digest: sha256:81645012137c98333e7bfd3db8124f5320f81bea1e7bfd588a1bd6fd781b20f6
 - name: ghcr.io/phanthienquoc/auth-service/web
   newName: ghcr.io/phanthienquoc/auth-service/web
   digest: sha256:509a2a88f71951dd3ec2451ddc8c75cc097dccdf7daa2a195e03d49529b5c1cc
