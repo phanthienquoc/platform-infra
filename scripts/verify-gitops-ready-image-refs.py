@@ -162,7 +162,11 @@ def resolve(
 ) -> list[tuple[str, str, str]]:
     require(app in APP_IMAGES, f"Retired or unsupported GitOps-ready application: {app!r}.")
     require(SHA.fullmatch(source_commit) is not None, "source_commit must be a full lowercase 40-character SHA.")
-    if app in ("auth-service", "tce-dashboard", "blue-xchange", "doc-truyen"):
+    if app == "auth-service" and component == "web":
+        # Auth Web publishes one tag, the full source SHA, without a prod-v prefix.
+        require(release == source_commit, "auth-service/web release tag must be the exact source_commit.")
+        immutable_tag = release
+    elif app in ("auth-service", "tce-dashboard", "blue-xchange", "doc-truyen"):
         match = PROD_RELEASE.fullmatch(release)
         require(match is not None and match.group(1) == source_commit,
                 f"{app} release tag must end with the exact source_commit.")
@@ -300,25 +304,28 @@ def self_test() -> None:
         manifest = Path(directory) / APP_IMAGES["auth-service"][0]
         manifest.parent.mkdir(parents=True)
 
-        def resolve_auth(content: str, component: str | None) -> list[tuple[str, str, str]]:
+        def resolve_auth(content: str, component: str | None, tag: str = release) -> list[tuple[str, str, str]]:
             manifest.write_text(content, encoding="utf-8")
-            return resolve("auth-service", release, source, Path(directory), component)
+            return resolve("auth-service", tag, source, Path(directory), component)
 
         require(resolve_auth(auth_pair, "auth") == [(auth_image, release, digest_a)], "Auth API release failed.")
-        require(resolve_auth(auth_pair, "web") == [(auth_web, release, digest_b)], "Auth Web release failed.")
-        for content, component in (
-            (auth_pair, None),
-            (auth_pair, "release"),
-            (auth_fixture, "auth"),
-            (auth_pair.replace(f"digest: {digest_b}", "newTag: latest"), "auth"),
+        require(resolve_auth(auth_pair, "web", source) == [(auth_web, source, digest_b)], "Auth Web release failed.")
+        for content, component, tag in (
+            (auth_pair, None, release),
+            (auth_pair, "release", release),
+            (auth_fixture, "auth", release),
+            (auth_pair.replace(f"digest: {digest_b}", "newTag: latest"), "auth", release),
+            (auth_pair, "auth", source),
+            (auth_pair, "web", release),
+            (auth_pair, "web", "b" * 40),
         ):
             try:
-                resolve_auth(content, component)
+                resolve_auth(content, component, tag)
             except ContractError:
                 continue
             raise SystemExit("GitOps image-ref self-test accepted an invalid Auth component or image set.")
 
-    print("GitOps ready image-ref self-tests passed (7 positive extraction, 1 section-scope isolation, 20 negative contract cases).")
+    print("GitOps ready image-ref self-tests passed (7 positive extraction, 1 section-scope isolation, 23 negative contract cases).")
 
 
 def main() -> int:

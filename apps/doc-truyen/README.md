@@ -47,9 +47,8 @@ Keep each step a separate PR:
    failed promotion job. It pins the first real digest.
 6. Add `- ../../apps/doc-truyen/overlays/prod` to `environments/prod/kustomization.yaml`, and keep the
    namespace line. This creates the volume and deploys the app.
-7. For the voice worker on the PC, set `DOC_TRUYEN_WORKER_TOKEN`, repeat step 4, restart `nghe` and `tai-chu`, and start
-   the worker with `SERVER=https://doctruyen.mrcute.space` and the same `WORKER_TOKEN`. Changing the token makes keys saved
-   in the app's settings unreadable, so enter those again.
+7. For the voice worker on the PC, an ADMIN opens the app's settings, creates a key under "Máy tạo giọng" and runs the
+   downloaded `chay-tao-giong.bat`. `DOC_TRUYEN_WORKER_TOKEN` is not needed for this.
 
 ## Rollback
 
