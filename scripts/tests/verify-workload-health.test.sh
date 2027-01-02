@@ -2,9 +2,16 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-health_gate="$repo_root/scripts/verify-workload-health.sh"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
+
+# These cases count the always-enabled namespaces. Optional apps are switched on in
+# environments/prod over time and have their own onboarding tests, so leave them out here.
+mkdir -p "$tmp_dir/repo/scripts" "$tmp_dir/repo/environments/prod"
+cp "$repo_root/scripts/verify-workload-health.sh" "$tmp_dir/repo/scripts/"
+grep -Ev 'apps/(blue-xchange|doc-truyen)/overlays/prod$' "$repo_root/environments/prod/kustomization.yaml" \
+  > "$tmp_dir/repo/environments/prod/kustomization.yaml"
+health_gate="$tmp_dir/repo/scripts/verify-workload-health.sh"
 
 cat > "$tmp_dir/kubectl-mock" <<'MOCK'
 #!/usr/bin/env bash
