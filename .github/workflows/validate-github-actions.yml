@@ -111,6 +111,7 @@ jobs:
           bash scripts/tests/blue-onboarding.test.sh
           bash scripts/tests/verify-doc-truyen-release.test.sh
           bash scripts/tests/doc-truyen-onboarding.test.sh
+          bash scripts/tests/provision-doc-truyen-secret.test.sh
           bash scripts/tests/verify-tce-microfe-publisher-run.test.sh
           python3 scripts/promote-tce-image-digests.py --self-test
           python3 scripts/resolve-tce-gitops-image-refs.py --self-test

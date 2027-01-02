@@ -269,16 +269,28 @@ case "${1:-}" in
       exit 2
     }
     # Read two newline-delimited values from stdin. Never echo them or enable shell tracing.
+    # An empty value keeps what the cluster already has. Without any worker token, generate one.
     IFS= read -r worker_token || true
     IFS= read -r mongo_url || true
-    [[ "${#worker_token}" -ge 24 && "$mongo_url" == mongodb+srv://?*:?*@?* ]] || {
+    existing="$("${KUBECTL[@]}" -n doc-truyen-prod get secret doc-truyen-secrets --ignore-not-found -o json)" || {
+      unset worker_token mongo_url existing
+      echo "platform-kubectl: cannot read the current Doc Truyen Secret; nothing was changed" >&2
+      exit 1
+    }
+    if [[ -n "$existing" ]]; then
+      [[ -n "$worker_token" ]] || worker_token="$(jq -r '.data.WORKER_TOKEN // "" | @base64d' <<< "$existing")"
+      [[ -n "$mongo_url" ]] || mongo_url="$(jq -r '.data.MONGO_URL // "" | @base64d' <<< "$existing")"
+    fi
+    unset existing
+    [[ -n "$worker_token" ]] || worker_token="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+    [[ "${#worker_token}" -ge 24 && ( -z "$mongo_url" || "$mongo_url" == mongodb+srv://?*:?*@?* ) ]] || {
       unset worker_token mongo_url
-      echo "platform-kubectl: need a worker token of 24+ and a mongodb+srv:// URL with credentials; values suppressed" >&2
+      echo "platform-kubectl: the worker token needs 24+ characters and the Mongo URL must be mongodb+srv:// with credentials; values suppressed" >&2
       exit 2
     }
     if ! {
       printf 'WORKER_TOKEN=%s\n' "$worker_token"
-      printf 'MONGO_URL=%s\n' "$mongo_url"
+      [[ -z "$mongo_url" ]] || printf 'MONGO_URL=%s\n' "$mongo_url"
     } | "${KUBECTL[@]}" -n doc-truyen-prod create secret generic doc-truyen-secrets --from-env-file=/dev/stdin --dry-run=client -o yaml | "${KUBECTL[@]}" apply -f - >/dev/null; then
       unset worker_token mongo_url
       echo "platform-kubectl: failed to provision the Doc Truyen runtime Secret; values suppressed" >&2
